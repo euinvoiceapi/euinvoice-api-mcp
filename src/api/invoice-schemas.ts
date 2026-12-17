@@ -1,0 +1,1897 @@
+// Generated from the public OpenAPI document. Run npm run contract:update to refresh.
+export const invoiceSchemas = {
+  "InputInvoiceDto": {
+    "type": "object",
+    "properties": {
+      "invoiceTypeCode": {
+        "type": "string",
+        "description": "Invoice type code (BT-3); defaults to 380 (invoice). Use 381 for a credit note.",
+        "default": "380",
+        "enum": [
+          "380",
+          "381"
+        ]
+      },
+      "invoiceNumber": {
+        "type": "string",
+        "description": "Unique invoice identifier assigned by the seller.",
+        "minLength": 1,
+        "maxLength": 50
+      },
+      "precedingInvoiceReference": {
+        "type": "string",
+        "description": "Reference to the preceding invoice (BT-25); required when invoiceTypeCode is 381.",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "issueDate": {
+        "type": "string",
+        "description": "Invoice issue date in YYYY-MM-DD format.",
+        "minLength": 1,
+        "format": "date"
+      },
+      "seller": {
+        "description": "The supplier legal entity, its VAT ID when available, and postal address.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Legal or trading name of the invoice party.",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "vatId": {
+                "type": "string",
+                "description": "VAT identification number, when available.",
+                "minLength": 2,
+                "maxLength": 32
+              },
+              "electronicAddress": {
+                "description": "Electronic address and scheme identifier of the invoice party.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "description": "Electronic address value for the party, such as an email address.",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "schemeId": {
+                        "type": "string",
+                        "description": "Electronic address scheme identifier from the applicable code list.",
+                        "minLength": 2,
+                        "maxLength": 4,
+                        "pattern": "^[A-Z0-9]{2,4}$"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "schemeId"
+                    ]
+                  }
+                ]
+              },
+              "address": {
+                "description": "Postal address of the invoice party.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "streetName": {
+                        "type": "string",
+                        "description": "Street name and building number.",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "additionalAddressLine": {
+                        "type": "string",
+                        "description": "Additional address information, when required.",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "city": {
+                        "type": "string",
+                        "description": "City or locality.",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "postalCode": {
+                        "type": "string",
+                        "description": "Postal or ZIP code.",
+                        "minLength": 1,
+                        "maxLength": 20
+                      },
+                      "countryCode": {
+                        "type": "string",
+                        "description": "Two-letter ISO 3166-1 alpha-2 country code.",
+                        "minLength": 2,
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    },
+                    "required": [
+                      "streetName",
+                      "city",
+                      "postalCode",
+                      "countryCode"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "electronicAddress",
+              "address"
+            ]
+          }
+        ]
+      },
+      "buyer": {
+        "description": "The customer legal entity, its VAT ID when available, and postal address.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Legal or trading name of the invoice party.",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "vatId": {
+                "type": "string",
+                "description": "VAT identification number, when available.",
+                "minLength": 2,
+                "maxLength": 32
+              },
+              "electronicAddress": {
+                "description": "Electronic address and scheme identifier of the invoice party.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "description": "Electronic address value for the party, such as an email address.",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "schemeId": {
+                        "type": "string",
+                        "description": "Electronic address scheme identifier from the applicable code list.",
+                        "minLength": 2,
+                        "maxLength": 4,
+                        "pattern": "^[A-Z0-9]{2,4}$"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "schemeId"
+                    ]
+                  }
+                ]
+              },
+              "address": {
+                "description": "Postal address of the invoice party.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "streetName": {
+                        "type": "string",
+                        "description": "Street name and building number.",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "additionalAddressLine": {
+                        "type": "string",
+                        "description": "Additional address information, when required.",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "city": {
+                        "type": "string",
+                        "description": "City or locality.",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "postalCode": {
+                        "type": "string",
+                        "description": "Postal or ZIP code.",
+                        "minLength": 1,
+                        "maxLength": 20
+                      },
+                      "countryCode": {
+                        "type": "string",
+                        "description": "Two-letter ISO 3166-1 alpha-2 country code.",
+                        "minLength": 2,
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    },
+                    "required": [
+                      "streetName",
+                      "city",
+                      "postalCode",
+                      "countryCode"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "electronicAddress",
+              "address"
+            ]
+          }
+        ]
+      },
+      "buyerReference": {
+        "type": "string",
+        "description": "Required buyer reference (BT-10); use the Leitweg-ID for a public-sector buyer when applicable.",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "purchaseOrderReference": {
+        "type": "string",
+        "description": "Buyer purchase order reference (BT-13).",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "contractReference": {
+        "type": "string",
+        "description": "Contract reference (BT-12).",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "projectReference": {
+        "type": "string",
+        "description": "Project reference (BT-11). Not supported for credit notes because UBL CreditNote has no BT-11 element.",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "actualDeliveryDate": {
+        "type": "string",
+        "description": "Actual delivery or service date (BT-72), in YYYY-MM-DD format.",
+        "format": "date"
+      },
+      "invoicingPeriod": {
+        "description": "Optional invoicing period (BG-14).",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string",
+                "description": "Start date of the invoicing period (BT-73), in YYYY-MM-DD format.",
+                "format": "date"
+              },
+              "endDate": {
+                "type": "string",
+                "description": "End date of the invoicing period (BT-74), in YYYY-MM-DD format.",
+                "format": "date"
+              }
+            },
+            "required": [
+              "startDate",
+              "endDate"
+            ]
+          }
+        ]
+      },
+      "sellerContact": {
+        "description": "Seller contact details required by XRechnung.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Name of the seller contact for invoice questions.",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "telephone": {
+                "type": "string",
+                "description": "Telephone number for the seller invoice contact.",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "electronicMail": {
+                "type": "string",
+                "description": "Email address for the seller invoice contact.",
+                "minLength": 1,
+                "maxLength": 254,
+                "format": "email"
+              }
+            },
+            "required": [
+              "name",
+              "telephone",
+              "electronicMail"
+            ]
+          }
+        ]
+      },
+      "payment": {
+        "description": "Payment means and payee account details.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "meansCode": {
+                "type": "string",
+                "description": "UN/CEFACT payment means code.",
+                "minLength": 1,
+                "maxLength": 3,
+                "pattern": "^[0-9]{1,3}$"
+              },
+              "payeeAccountIdentifier": {
+                "type": "string",
+                "description": "Payee bank account identifier for the selected payment means.",
+                "minLength": 1,
+                "maxLength": 34
+              },
+              "paymentTerms": {
+                "type": "string",
+                "description": "Optional human-readable payment terms.",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "meansCode",
+              "payeeAccountIdentifier"
+            ]
+          }
+        ]
+      },
+      "currency": {
+        "type": "string",
+        "description": "ISO 4217 three-letter currency code.",
+        "example": "EUR",
+        "minLength": 3,
+        "pattern": "^[A-Z]{3}$"
+      },
+      "allowances": {
+        "description": "Invoice-level allowances (BG-20), each assigned to a VAT category and rate.",
+        "minItems": 1,
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "string",
+              "description": "Allowance or charge amount, represented as a non-negative decimal with up to 2 fractional digits.",
+              "minLength": 1,
+              "maxLength": 16,
+              "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+            },
+            "baseAmount": {
+              "type": "string",
+              "description": "Optional base amount used to calculate the allowance or charge.",
+              "minLength": 1,
+              "maxLength": 16,
+              "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+            },
+            "percentage": {
+              "type": "string",
+              "description": "Optional percentage used with baseAmount to calculate the allowance or charge.",
+              "minLength": 1,
+              "maxLength": 6,
+              "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+            },
+            "reason": {
+              "type": "string",
+              "description": "Human-readable allowance or charge reason (BT-97/BT-104 or BT-139/BT-144).",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "reasonCode": {
+              "type": "string",
+              "description": "Allowance or charge reason code from the applicable EN 16931 code list.",
+              "minLength": 1,
+              "maxLength": 35,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,34}$"
+            },
+            "vatCategory": {
+              "type": "string",
+              "description": "VAT category for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+              "enum": [
+                "S",
+                "Z",
+                "E",
+                "AE",
+                "K",
+                "G",
+                "O",
+                "L",
+                "M"
+              ]
+            },
+            "vatRate": {
+              "type": "string",
+              "description": "VAT rate for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+              "minLength": 1,
+              "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+            }
+          },
+          "required": [
+            "amount"
+          ]
+        }
+      },
+      "charges": {
+        "description": "Invoice-level charges (BG-21), each assigned to a VAT category and rate.",
+        "minItems": 1,
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "string",
+              "description": "Allowance or charge amount, represented as a non-negative decimal with up to 2 fractional digits.",
+              "minLength": 1,
+              "maxLength": 16,
+              "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+            },
+            "baseAmount": {
+              "type": "string",
+              "description": "Optional base amount used to calculate the allowance or charge.",
+              "minLength": 1,
+              "maxLength": 16,
+              "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+            },
+            "percentage": {
+              "type": "string",
+              "description": "Optional percentage used with baseAmount to calculate the allowance or charge.",
+              "minLength": 1,
+              "maxLength": 6,
+              "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+            },
+            "reason": {
+              "type": "string",
+              "description": "Human-readable allowance or charge reason (BT-97/BT-104 or BT-139/BT-144).",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "reasonCode": {
+              "type": "string",
+              "description": "Allowance or charge reason code from the applicable EN 16931 code list.",
+              "minLength": 1,
+              "maxLength": 35,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,34}$"
+            },
+            "vatCategory": {
+              "type": "string",
+              "description": "VAT category for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+              "enum": [
+                "S",
+                "Z",
+                "E",
+                "AE",
+                "K",
+                "G",
+                "O",
+                "L",
+                "M"
+              ]
+            },
+            "vatRate": {
+              "type": "string",
+              "description": "VAT rate for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+              "minLength": 1,
+              "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+            }
+          },
+          "required": [
+            "amount"
+          ]
+        }
+      },
+      "items": {
+        "description": "One or more invoiced line items.",
+        "minItems": 1,
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string",
+              "description": "Human-readable description of the invoiced goods or services.",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "quantity": {
+              "type": "string",
+              "description": "Positive quantity represented as a decimal string with up to 8 fractional digits.",
+              "minLength": 1,
+              "pattern": "^(?=.*[1-9])(?:0|[1-9]\\d*)(?:\\.\\d{1,8})?$"
+            },
+            "unitCode": {
+              "type": "string",
+              "description": "Uppercase unit-of-measure code.",
+              "minLength": 1,
+              "pattern": "^[A-Z0-9]{1,3}$"
+            },
+            "unitPrice": {
+              "type": "string",
+              "description": "Net unit price represented as a decimal string with up to 4 fractional digits.",
+              "minLength": 1,
+              "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,4})?$"
+            },
+            "vatCategory": {
+              "type": "string",
+              "description": "EN 16931 VAT category code for the line item.",
+              "enum": [
+                "S",
+                "Z",
+                "E",
+                "AE",
+                "K",
+                "G",
+                "O",
+                "L",
+                "M"
+              ]
+            },
+            "vatRate": {
+              "type": "string",
+              "description": "VAT rate from 0 to 100, represented as a decimal string with up to 2 fractional digits.",
+              "minLength": 1,
+              "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+            },
+            "taxExemptionReason": {
+              "type": "string",
+              "description": "VAT exemption or reverse-charge reason text (BT-120) for the line tax category.",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "taxExemptionReasonCode": {
+              "type": "string",
+              "description": "VAT exemption or reverse-charge reason code (BT-121), such as VATEX-EU-AE.",
+              "minLength": 1,
+              "maxLength": 35,
+              "pattern": "^VATEX-[A-Z0-9]+(?:-[A-Z0-9]+)*$"
+            },
+            "allowances": {
+              "description": "Optional discounts applied to this line before invoice-level allowances.",
+              "minItems": 1,
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "description": "Allowance or charge amount, represented as a non-negative decimal with up to 2 fractional digits.",
+                    "minLength": 1,
+                    "maxLength": 16,
+                    "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+                  },
+                  "baseAmount": {
+                    "type": "string",
+                    "description": "Optional base amount used to calculate the allowance or charge.",
+                    "minLength": 1,
+                    "maxLength": 16,
+                    "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+                  },
+                  "percentage": {
+                    "type": "string",
+                    "description": "Optional percentage used with baseAmount to calculate the allowance or charge.",
+                    "minLength": 1,
+                    "maxLength": 6,
+                    "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "description": "Human-readable allowance or charge reason (BT-97/BT-104 or BT-139/BT-144).",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "reasonCode": {
+                    "type": "string",
+                    "description": "Allowance or charge reason code from the applicable EN 16931 code list.",
+                    "minLength": 1,
+                    "maxLength": 35,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,34}$"
+                  },
+                  "vatCategory": {
+                    "type": "string",
+                    "description": "VAT category for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+                    "enum": [
+                      "S",
+                      "Z",
+                      "E",
+                      "AE",
+                      "K",
+                      "G",
+                      "O",
+                      "L",
+                      "M"
+                    ]
+                  },
+                  "vatRate": {
+                    "type": "string",
+                    "description": "VAT rate for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+                    "minLength": 1,
+                    "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+                  }
+                },
+                "required": [
+                  "amount"
+                ]
+              }
+            },
+            "charges": {
+              "description": "Optional surcharges applied to this line before invoice-level charges.",
+              "minItems": 1,
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "description": "Allowance or charge amount, represented as a non-negative decimal with up to 2 fractional digits.",
+                    "minLength": 1,
+                    "maxLength": 16,
+                    "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+                  },
+                  "baseAmount": {
+                    "type": "string",
+                    "description": "Optional base amount used to calculate the allowance or charge.",
+                    "minLength": 1,
+                    "maxLength": 16,
+                    "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+                  },
+                  "percentage": {
+                    "type": "string",
+                    "description": "Optional percentage used with baseAmount to calculate the allowance or charge.",
+                    "minLength": 1,
+                    "maxLength": 6,
+                    "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "description": "Human-readable allowance or charge reason (BT-97/BT-104 or BT-139/BT-144).",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "reasonCode": {
+                    "type": "string",
+                    "description": "Allowance or charge reason code from the applicable EN 16931 code list.",
+                    "minLength": 1,
+                    "maxLength": 35,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,34}$"
+                  },
+                  "vatCategory": {
+                    "type": "string",
+                    "description": "VAT category for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+                    "enum": [
+                      "S",
+                      "Z",
+                      "E",
+                      "AE",
+                      "K",
+                      "G",
+                      "O",
+                      "L",
+                      "M"
+                    ]
+                  },
+                  "vatRate": {
+                    "type": "string",
+                    "description": "VAT rate for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+                    "minLength": 1,
+                    "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+                  }
+                },
+                "required": [
+                  "amount"
+                ]
+              }
+            }
+          },
+          "required": [
+            "description",
+            "quantity",
+            "unitCode",
+            "unitPrice",
+            "vatCategory",
+            "vatRate"
+          ]
+        }
+      }
+    },
+    "required": [
+      "invoiceNumber",
+      "issueDate",
+      "seller",
+      "buyer",
+      "buyerReference",
+      "sellerContact",
+      "payment",
+      "currency",
+      "items"
+    ]
+  },
+  "InputZugferdInvoiceDto": {
+    "type": "object",
+    "properties": {
+      "invoiceTypeCode": {
+        "type": "string",
+        "description": "Invoice type code (BT-3); defaults to 380 (invoice). Use 381 for a credit note.",
+        "default": "380",
+        "enum": [
+          "380",
+          "381"
+        ]
+      },
+      "invoiceNumber": {
+        "type": "string",
+        "description": "Unique invoice identifier assigned by the seller.",
+        "minLength": 1,
+        "maxLength": 50
+      },
+      "precedingInvoiceReference": {
+        "type": "string",
+        "description": "Reference to the preceding invoice (BT-25); required when invoiceTypeCode is 381.",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "issueDate": {
+        "type": "string",
+        "description": "Invoice issue date in YYYY-MM-DD format.",
+        "minLength": 1,
+        "format": "date"
+      },
+      "seller": {
+        "description": "The supplier legal entity, its VAT ID when available, and postal address.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Legal or trading name of the invoice party.",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "vatId": {
+                "type": "string",
+                "description": "VAT identification number, when available.",
+                "minLength": 2,
+                "maxLength": 32
+              },
+              "electronicAddress": {
+                "description": "Electronic address and scheme identifier of the invoice party.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "description": "Electronic address value for the party, such as an email address.",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "schemeId": {
+                        "type": "string",
+                        "description": "Electronic address scheme identifier from the applicable code list.",
+                        "minLength": 2,
+                        "maxLength": 4,
+                        "pattern": "^[A-Z0-9]{2,4}$"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "schemeId"
+                    ]
+                  }
+                ]
+              },
+              "address": {
+                "description": "Postal address of the invoice party.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "streetName": {
+                        "type": "string",
+                        "description": "Street name and building number.",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "additionalAddressLine": {
+                        "type": "string",
+                        "description": "Additional address information, when required.",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "city": {
+                        "type": "string",
+                        "description": "City or locality.",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "postalCode": {
+                        "type": "string",
+                        "description": "Postal or ZIP code.",
+                        "minLength": 1,
+                        "maxLength": 20
+                      },
+                      "countryCode": {
+                        "type": "string",
+                        "description": "Two-letter ISO 3166-1 alpha-2 country code.",
+                        "minLength": 2,
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    },
+                    "required": [
+                      "streetName",
+                      "city",
+                      "postalCode",
+                      "countryCode"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "electronicAddress",
+              "address"
+            ]
+          }
+        ]
+      },
+      "buyer": {
+        "description": "The customer legal entity, its VAT ID when available, and postal address.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Legal or trading name of the invoice party.",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "vatId": {
+                "type": "string",
+                "description": "VAT identification number, when available.",
+                "minLength": 2,
+                "maxLength": 32
+              },
+              "electronicAddress": {
+                "description": "Electronic address and scheme identifier of the invoice party.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "description": "Electronic address value for the party, such as an email address.",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "schemeId": {
+                        "type": "string",
+                        "description": "Electronic address scheme identifier from the applicable code list.",
+                        "minLength": 2,
+                        "maxLength": 4,
+                        "pattern": "^[A-Z0-9]{2,4}$"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "schemeId"
+                    ]
+                  }
+                ]
+              },
+              "address": {
+                "description": "Postal address of the invoice party.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "streetName": {
+                        "type": "string",
+                        "description": "Street name and building number.",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "additionalAddressLine": {
+                        "type": "string",
+                        "description": "Additional address information, when required.",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "city": {
+                        "type": "string",
+                        "description": "City or locality.",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "postalCode": {
+                        "type": "string",
+                        "description": "Postal or ZIP code.",
+                        "minLength": 1,
+                        "maxLength": 20
+                      },
+                      "countryCode": {
+                        "type": "string",
+                        "description": "Two-letter ISO 3166-1 alpha-2 country code.",
+                        "minLength": 2,
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    },
+                    "required": [
+                      "streetName",
+                      "city",
+                      "postalCode",
+                      "countryCode"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "electronicAddress",
+              "address"
+            ]
+          }
+        ]
+      },
+      "purchaseOrderReference": {
+        "type": "string",
+        "description": "Buyer purchase order reference (BT-13).",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "contractReference": {
+        "type": "string",
+        "description": "Contract reference (BT-12).",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "projectReference": {
+        "type": "string",
+        "description": "Project reference (BT-11). Not supported for credit notes because UBL CreditNote has no BT-11 element.",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "actualDeliveryDate": {
+        "type": "string",
+        "description": "Actual delivery or service date (BT-72), in YYYY-MM-DD format.",
+        "format": "date"
+      },
+      "invoicingPeriod": {
+        "description": "Optional invoicing period (BG-14).",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string",
+                "description": "Start date of the invoicing period (BT-73), in YYYY-MM-DD format.",
+                "format": "date"
+              },
+              "endDate": {
+                "type": "string",
+                "description": "End date of the invoicing period (BT-74), in YYYY-MM-DD format.",
+                "format": "date"
+              }
+            },
+            "required": [
+              "startDate",
+              "endDate"
+            ]
+          }
+        ]
+      },
+      "sellerContact": {
+        "description": "Seller contact details required by XRechnung.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Name of the seller contact for invoice questions.",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "telephone": {
+                "type": "string",
+                "description": "Telephone number for the seller invoice contact.",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "electronicMail": {
+                "type": "string",
+                "description": "Email address for the seller invoice contact.",
+                "minLength": 1,
+                "maxLength": 254,
+                "format": "email"
+              }
+            },
+            "required": [
+              "name",
+              "telephone",
+              "electronicMail"
+            ]
+          }
+        ]
+      },
+      "payment": {
+        "description": "Payment means and payee account details.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "meansCode": {
+                "type": "string",
+                "description": "UN/CEFACT payment means code.",
+                "minLength": 1,
+                "maxLength": 3,
+                "pattern": "^[0-9]{1,3}$"
+              },
+              "payeeAccountIdentifier": {
+                "type": "string",
+                "description": "Payee bank account identifier for the selected payment means.",
+                "minLength": 1,
+                "maxLength": 34
+              },
+              "paymentTerms": {
+                "type": "string",
+                "description": "Optional human-readable payment terms.",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "meansCode",
+              "payeeAccountIdentifier"
+            ]
+          }
+        ]
+      },
+      "currency": {
+        "type": "string",
+        "description": "ISO 4217 three-letter currency code.",
+        "example": "EUR",
+        "minLength": 3,
+        "pattern": "^[A-Z]{3}$"
+      },
+      "allowances": {
+        "description": "Invoice-level allowances (BG-20), each assigned to a VAT category and rate.",
+        "minItems": 1,
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "string",
+              "description": "Allowance or charge amount, represented as a non-negative decimal with up to 2 fractional digits.",
+              "minLength": 1,
+              "maxLength": 16,
+              "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+            },
+            "baseAmount": {
+              "type": "string",
+              "description": "Optional base amount used to calculate the allowance or charge.",
+              "minLength": 1,
+              "maxLength": 16,
+              "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+            },
+            "percentage": {
+              "type": "string",
+              "description": "Optional percentage used with baseAmount to calculate the allowance or charge.",
+              "minLength": 1,
+              "maxLength": 6,
+              "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+            },
+            "reason": {
+              "type": "string",
+              "description": "Human-readable allowance or charge reason (BT-97/BT-104 or BT-139/BT-144).",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "reasonCode": {
+              "type": "string",
+              "description": "Allowance or charge reason code from the applicable EN 16931 code list.",
+              "minLength": 1,
+              "maxLength": 35,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,34}$"
+            },
+            "vatCategory": {
+              "type": "string",
+              "description": "VAT category for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+              "enum": [
+                "S",
+                "Z",
+                "E",
+                "AE",
+                "K",
+                "G",
+                "O",
+                "L",
+                "M"
+              ]
+            },
+            "vatRate": {
+              "type": "string",
+              "description": "VAT rate for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+              "minLength": 1,
+              "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+            }
+          },
+          "required": [
+            "amount"
+          ]
+        }
+      },
+      "charges": {
+        "description": "Invoice-level charges (BG-21), each assigned to a VAT category and rate.",
+        "minItems": 1,
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "string",
+              "description": "Allowance or charge amount, represented as a non-negative decimal with up to 2 fractional digits.",
+              "minLength": 1,
+              "maxLength": 16,
+              "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+            },
+            "baseAmount": {
+              "type": "string",
+              "description": "Optional base amount used to calculate the allowance or charge.",
+              "minLength": 1,
+              "maxLength": 16,
+              "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+            },
+            "percentage": {
+              "type": "string",
+              "description": "Optional percentage used with baseAmount to calculate the allowance or charge.",
+              "minLength": 1,
+              "maxLength": 6,
+              "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+            },
+            "reason": {
+              "type": "string",
+              "description": "Human-readable allowance or charge reason (BT-97/BT-104 or BT-139/BT-144).",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "reasonCode": {
+              "type": "string",
+              "description": "Allowance or charge reason code from the applicable EN 16931 code list.",
+              "minLength": 1,
+              "maxLength": 35,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,34}$"
+            },
+            "vatCategory": {
+              "type": "string",
+              "description": "VAT category for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+              "enum": [
+                "S",
+                "Z",
+                "E",
+                "AE",
+                "K",
+                "G",
+                "O",
+                "L",
+                "M"
+              ]
+            },
+            "vatRate": {
+              "type": "string",
+              "description": "VAT rate for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+              "minLength": 1,
+              "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+            }
+          },
+          "required": [
+            "amount"
+          ]
+        }
+      },
+      "items": {
+        "description": "One or more invoiced line items.",
+        "minItems": 1,
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string",
+              "description": "Human-readable description of the invoiced goods or services.",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "quantity": {
+              "type": "string",
+              "description": "Positive quantity represented as a decimal string with up to 8 fractional digits.",
+              "minLength": 1,
+              "pattern": "^(?=.*[1-9])(?:0|[1-9]\\d*)(?:\\.\\d{1,8})?$"
+            },
+            "unitCode": {
+              "type": "string",
+              "description": "Uppercase unit-of-measure code.",
+              "minLength": 1,
+              "pattern": "^[A-Z0-9]{1,3}$"
+            },
+            "unitPrice": {
+              "type": "string",
+              "description": "Net unit price represented as a decimal string with up to 4 fractional digits.",
+              "minLength": 1,
+              "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,4})?$"
+            },
+            "vatCategory": {
+              "type": "string",
+              "description": "EN 16931 VAT category code for the line item.",
+              "enum": [
+                "S",
+                "Z",
+                "E",
+                "AE",
+                "K",
+                "G",
+                "O",
+                "L",
+                "M"
+              ]
+            },
+            "vatRate": {
+              "type": "string",
+              "description": "VAT rate from 0 to 100, represented as a decimal string with up to 2 fractional digits.",
+              "minLength": 1,
+              "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+            },
+            "taxExemptionReason": {
+              "type": "string",
+              "description": "VAT exemption or reverse-charge reason text (BT-120) for the line tax category.",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "taxExemptionReasonCode": {
+              "type": "string",
+              "description": "VAT exemption or reverse-charge reason code (BT-121), such as VATEX-EU-AE.",
+              "minLength": 1,
+              "maxLength": 35,
+              "pattern": "^VATEX-[A-Z0-9]+(?:-[A-Z0-9]+)*$"
+            },
+            "allowances": {
+              "description": "Optional discounts applied to this line before invoice-level allowances.",
+              "minItems": 1,
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "description": "Allowance or charge amount, represented as a non-negative decimal with up to 2 fractional digits.",
+                    "minLength": 1,
+                    "maxLength": 16,
+                    "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+                  },
+                  "baseAmount": {
+                    "type": "string",
+                    "description": "Optional base amount used to calculate the allowance or charge.",
+                    "minLength": 1,
+                    "maxLength": 16,
+                    "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+                  },
+                  "percentage": {
+                    "type": "string",
+                    "description": "Optional percentage used with baseAmount to calculate the allowance or charge.",
+                    "minLength": 1,
+                    "maxLength": 6,
+                    "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "description": "Human-readable allowance or charge reason (BT-97/BT-104 or BT-139/BT-144).",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "reasonCode": {
+                    "type": "string",
+                    "description": "Allowance or charge reason code from the applicable EN 16931 code list.",
+                    "minLength": 1,
+                    "maxLength": 35,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,34}$"
+                  },
+                  "vatCategory": {
+                    "type": "string",
+                    "description": "VAT category for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+                    "enum": [
+                      "S",
+                      "Z",
+                      "E",
+                      "AE",
+                      "K",
+                      "G",
+                      "O",
+                      "L",
+                      "M"
+                    ]
+                  },
+                  "vatRate": {
+                    "type": "string",
+                    "description": "VAT rate for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+                    "minLength": 1,
+                    "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+                  }
+                },
+                "required": [
+                  "amount"
+                ]
+              }
+            },
+            "charges": {
+              "description": "Optional surcharges applied to this line before invoice-level charges.",
+              "minItems": 1,
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "description": "Allowance or charge amount, represented as a non-negative decimal with up to 2 fractional digits.",
+                    "minLength": 1,
+                    "maxLength": 16,
+                    "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+                  },
+                  "baseAmount": {
+                    "type": "string",
+                    "description": "Optional base amount used to calculate the allowance or charge.",
+                    "minLength": 1,
+                    "maxLength": 16,
+                    "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$"
+                  },
+                  "percentage": {
+                    "type": "string",
+                    "description": "Optional percentage used with baseAmount to calculate the allowance or charge.",
+                    "minLength": 1,
+                    "maxLength": 6,
+                    "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "description": "Human-readable allowance or charge reason (BT-97/BT-104 or BT-139/BT-144).",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "reasonCode": {
+                    "type": "string",
+                    "description": "Allowance or charge reason code from the applicable EN 16931 code list.",
+                    "minLength": 1,
+                    "maxLength": 35,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,34}$"
+                  },
+                  "vatCategory": {
+                    "type": "string",
+                    "description": "VAT category for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+                    "enum": [
+                      "S",
+                      "Z",
+                      "E",
+                      "AE",
+                      "K",
+                      "G",
+                      "O",
+                      "L",
+                      "M"
+                    ]
+                  },
+                  "vatRate": {
+                    "type": "string",
+                    "description": "VAT rate for an invoice-level allowance or charge; inherited from the line when omitted on a line-level adjustment.",
+                    "minLength": 1,
+                    "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+                  }
+                },
+                "required": [
+                  "amount"
+                ]
+              }
+            }
+          },
+          "required": [
+            "description",
+            "quantity",
+            "unitCode",
+            "unitPrice",
+            "vatCategory",
+            "vatRate"
+          ]
+        }
+      },
+      "buyerReference": {
+        "type": "string",
+        "description": "Optional buyer reference (BT-10). Include it if your recipient requires one.",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "receivedAdvance": {
+        "description": "One previously invoiced and received advance on a domestic German B2B final invoice in EUR at one standard VAT rate.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "invoiceReference": {
+                "type": "string",
+                "description": "Identifier of the previously issued advance invoice.",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^(?![\\s\\S]*[\\u0000-\\u001F\\uFFFE\\uFFFF])\\S(?:.*\\S)?$"
+              },
+              "invoiceDate": {
+                "type": "string",
+                "description": "Issue date of the advance invoice.",
+                "minLength": 1,
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "format": "date"
+              },
+              "receivedDate": {
+                "type": "string",
+                "description": "Date the payment was received.",
+                "minLength": 1,
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "format": "date"
+              },
+              "netAmount": {
+                "type": "string",
+                "description": "Net advance received, as a decimal string in EUR.",
+                "minLength": 1,
+                "pattern": "^(?:0|[1-9]\\d{0,12})(?:\\.\\d{1,2})?$"
+              },
+              "vatAmount": {
+                "type": "string",
+                "description": "VAT on the advance, as a decimal string in EUR.",
+                "minLength": 1,
+                "pattern": "^(?:0|[1-9]\\d{0,12})(?:\\.\\d{1,2})?$"
+              },
+              "vatRate": {
+                "type": "string",
+                "description": "VAT percentage on the advance, as a decimal string.",
+                "minLength": 1,
+                "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+              }
+            },
+            "required": [
+              "invoiceReference",
+              "invoiceDate",
+              "receivedDate",
+              "netAmount",
+              "vatAmount",
+              "vatRate"
+            ]
+          }
+        ]
+      },
+      "receivedAdvances": {
+        "description": "Two to twenty distinct previously invoiced and received advances. Omit receivedAdvance and precedingInvoiceReference when using this list. All advances must match the invoice standard VAT rate.",
+        "minItems": 2,
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "invoiceReference": {
+              "type": "string",
+              "description": "Identifier of the previously issued advance invoice.",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^(?![\\s\\S]*[\\u0000-\\u001F\\uFFFE\\uFFFF])\\S(?:.*\\S)?$"
+            },
+            "invoiceDate": {
+              "type": "string",
+              "description": "Issue date of the advance invoice.",
+              "minLength": 1,
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "format": "date"
+            },
+            "receivedDate": {
+              "type": "string",
+              "description": "Date the payment was received.",
+              "minLength": 1,
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "format": "date"
+            },
+            "netAmount": {
+              "type": "string",
+              "description": "Net advance received, as a decimal string in EUR.",
+              "minLength": 1,
+              "pattern": "^(?:0|[1-9]\\d{0,12})(?:\\.\\d{1,2})?$"
+            },
+            "vatAmount": {
+              "type": "string",
+              "description": "VAT on the advance, as a decimal string in EUR.",
+              "minLength": 1,
+              "pattern": "^(?:0|[1-9]\\d{0,12})(?:\\.\\d{1,2})?$"
+            },
+            "vatRate": {
+              "type": "string",
+              "description": "VAT percentage on the advance, as a decimal string.",
+              "minLength": 1,
+              "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+            }
+          },
+          "required": [
+            "invoiceReference",
+            "invoiceDate",
+            "receivedDate",
+            "netAmount",
+            "vatAmount",
+            "vatRate"
+          ]
+        }
+      }
+    },
+    "required": [
+      "invoiceNumber",
+      "issueDate",
+      "seller",
+      "buyer",
+      "sellerContact",
+      "payment",
+      "currency",
+      "items"
+    ]
+  },
+  "InputZugferdAdvanceInvoiceDto": {
+    "type": "object",
+    "properties": {
+      "invoiceNumber": {
+        "type": "string",
+        "description": "Unique invoice identifier assigned by the seller.",
+        "minLength": 1,
+        "maxLength": 50
+      },
+      "issueDate": {
+        "type": "string",
+        "description": "Invoice issue date in YYYY-MM-DD format.",
+        "minLength": 1,
+        "format": "date"
+      },
+      "seller": {
+        "description": "The supplier legal entity, its VAT ID when available, and postal address.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Legal or trading name of the invoice party.",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "vatId": {
+                "type": "string",
+                "description": "VAT identification number, when available.",
+                "minLength": 2,
+                "maxLength": 32
+              },
+              "electronicAddress": {
+                "description": "Electronic address and scheme identifier of the invoice party.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "description": "Electronic address value for the party, such as an email address.",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "schemeId": {
+                        "type": "string",
+                        "description": "Electronic address scheme identifier from the applicable code list.",
+                        "minLength": 2,
+                        "maxLength": 4,
+                        "pattern": "^[A-Z0-9]{2,4}$"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "schemeId"
+                    ]
+                  }
+                ]
+              },
+              "address": {
+                "description": "Postal address of the invoice party.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "streetName": {
+                        "type": "string",
+                        "description": "Street name and building number.",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "additionalAddressLine": {
+                        "type": "string",
+                        "description": "Additional address information, when required.",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "city": {
+                        "type": "string",
+                        "description": "City or locality.",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "postalCode": {
+                        "type": "string",
+                        "description": "Postal or ZIP code.",
+                        "minLength": 1,
+                        "maxLength": 20
+                      },
+                      "countryCode": {
+                        "type": "string",
+                        "description": "Two-letter ISO 3166-1 alpha-2 country code.",
+                        "minLength": 2,
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    },
+                    "required": [
+                      "streetName",
+                      "city",
+                      "postalCode",
+                      "countryCode"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "electronicAddress",
+              "address"
+            ]
+          }
+        ]
+      },
+      "buyer": {
+        "description": "The customer legal entity, its VAT ID when available, and postal address.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Legal or trading name of the invoice party.",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "vatId": {
+                "type": "string",
+                "description": "VAT identification number, when available.",
+                "minLength": 2,
+                "maxLength": 32
+              },
+              "electronicAddress": {
+                "description": "Electronic address and scheme identifier of the invoice party.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "description": "Electronic address value for the party, such as an email address.",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "schemeId": {
+                        "type": "string",
+                        "description": "Electronic address scheme identifier from the applicable code list.",
+                        "minLength": 2,
+                        "maxLength": 4,
+                        "pattern": "^[A-Z0-9]{2,4}$"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "schemeId"
+                    ]
+                  }
+                ]
+              },
+              "address": {
+                "description": "Postal address of the invoice party.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "streetName": {
+                        "type": "string",
+                        "description": "Street name and building number.",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "additionalAddressLine": {
+                        "type": "string",
+                        "description": "Additional address information, when required.",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "city": {
+                        "type": "string",
+                        "description": "City or locality.",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "postalCode": {
+                        "type": "string",
+                        "description": "Postal or ZIP code.",
+                        "minLength": 1,
+                        "maxLength": 20
+                      },
+                      "countryCode": {
+                        "type": "string",
+                        "description": "Two-letter ISO 3166-1 alpha-2 country code.",
+                        "minLength": 2,
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    },
+                    "required": [
+                      "streetName",
+                      "city",
+                      "postalCode",
+                      "countryCode"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "electronicAddress",
+              "address"
+            ]
+          }
+        ]
+      },
+      "sellerContact": {
+        "description": "Seller contact details required by XRechnung.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Name of the seller contact for invoice questions.",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "telephone": {
+                "type": "string",
+                "description": "Telephone number for the seller invoice contact.",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "electronicMail": {
+                "type": "string",
+                "description": "Email address for the seller invoice contact.",
+                "minLength": 1,
+                "maxLength": 254,
+                "format": "email"
+              }
+            },
+            "required": [
+              "name",
+              "telephone",
+              "electronicMail"
+            ]
+          }
+        ]
+      },
+      "payment": {
+        "description": "Payment means and payee account details.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "meansCode": {
+                "type": "string",
+                "description": "UN/CEFACT payment means code.",
+                "minLength": 1,
+                "maxLength": 3,
+                "pattern": "^[0-9]{1,3}$"
+              },
+              "payeeAccountIdentifier": {
+                "type": "string",
+                "description": "Payee bank account identifier for the selected payment means.",
+                "minLength": 1,
+                "maxLength": 34
+              },
+              "paymentTerms": {
+                "type": "string",
+                "description": "Optional human-readable payment terms.",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "meansCode",
+              "payeeAccountIdentifier"
+            ]
+          }
+        ]
+      },
+      "buyerReference": {
+        "type": "string",
+        "description": "Optional buyer reference (BT-10). Include it if your recipient requires one.",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "description": {
+        "type": "string",
+        "description": "Description identifying the goods or services covered by the advance.",
+        "minLength": 1,
+        "maxLength": 256,
+        "pattern": "^(?![\\s\\S]*[\\u0000-\\u001F\\uFFFE\\uFFFF])\\S(?:.*\\S)?$"
+      },
+      "netAmount": {
+        "type": "string",
+        "description": "Net advance requested in EUR, as a positive decimal string with at most two decimal places.",
+        "minLength": 1,
+        "pattern": "^(?=.*[1-9])(?:0|[1-9]\\d{0,12})(?:\\.\\d{1,2})?(?![\\s\\S])"
+      },
+      "vatRate": {
+        "type": "string",
+        "description": "VAT percentage supplied by the integrator, as a positive decimal string.",
+        "minLength": 1,
+        "pattern": "^(?=.*[1-9])(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)(?![\\s\\S])"
+      },
+      "expectedServiceDate": {
+        "type": "string",
+        "description": "Expected supply date, recorded as an invoice note, not as actual delivery.",
+        "minLength": 1,
+        "format": "date"
+      },
+      "dueDate": {
+        "type": "string",
+        "description": "Advance payment due date. Must precede the expected supply date.",
+        "minLength": 1,
+        "format": "date"
+      }
+    },
+    "required": [
+      "invoiceNumber",
+      "issueDate",
+      "seller",
+      "buyer",
+      "sellerContact",
+      "payment",
+      "description",
+      "netAmount",
+      "vatRate",
+      "expectedServiceDate",
+      "dueDate"
+    ]
+  }
+} as const;
