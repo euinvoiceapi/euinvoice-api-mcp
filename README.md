@@ -129,8 +129,9 @@ change the tool routes or their behavior.
 
 ## Release to npm
 
-For the first release, run the tests above, then an authorized npm scope
-maintainer can submit it with `npm stage publish --access public` and approve it
+For the first release, run the tests above and check `npm whoami` is the account
+with write access to the npm scope. If it returns an authentication error, run
+`npm login` and check again. Then submit with `npm stage publish --access public` and approve it
 with 2FA. Use Node.js 24 and a current npm 11 CLI with staged publishing support.
 If OIDC is not configured yet, do not publish the matching GitHub Release until
 the initial npm package is live; record the first GitHub release before enabling

@@ -5,14 +5,14 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/euinvoiceapi/euinvoice-api-mcp.git"
+    "url": "git+https://github.com/euinvoiceapi/euinvoice-api-mcp.git"
   },
   "publishConfig": {
     "access": "public"
   },
   "type": "module",
   "bin": {
-    "euinvoice-api-mcp": "./dist/index.js"
+    "euinvoice-api-mcp": "dist/index.js"
   },
   "files": [
     "dist/index.js",
@@ -27,7 +27,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "npm run build && node --test test/*.test.mjs",
     "test:consumer": "node scripts/test-consumer-install.mjs",
-    "prepack": "npm run build",
+    "prepack": "node scripts/clean-package-output.mjs && npm run build",
     "contract:update": "node scripts/update-contract.mjs"
   },
   "dependencies": {
