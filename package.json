@@ -1,13 +1,24 @@
 {
-  "name": "euinvoice-api-mcp",
+  "name": "@euinvoiceapi/mcp-server",
   "version": "0.1.0",
-  "private": true,
   "description": "MCP server for generating, validating, and parsing European e-invoices with EU Invoice API.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/euinvoiceapi/euinvoice-api-mcp.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "bin": {
     "euinvoice-api-mcp": "./dist/index.js"
   },
+  "files": [
+    "dist/index.js",
+    "dist/api",
+    "dist/mcp"
+  ],
   "engines": {
     "node": ">=22.18.0"
   },
@@ -15,6 +26,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "npm run build && node --test test/*.test.mjs",
+    "test:consumer": "node scripts/test-consumer-install.mjs",
+    "prepack": "npm run build",
     "contract:update": "node scripts/update-contract.mjs"
   },
   "dependencies": {

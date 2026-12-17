@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+
+const npmCli = process.env.npm_execpath;
+if (!npmCli) throw new Error('Run this check with npm run test:consumer.');
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const consumer = await mkdtemp(join(tmpdir(), 'euinvoice-mcp-consumer-'));
+
+function npm(args, cwd) {
+  return execFileSync(process.execPath, [npmCli, ...args], { cwd, encoding: 'utf8' });
+}
+
+try {
+  const [pack] = JSON.parse(npm(['pack', '--json', '--pack-destination', consumer], root));
+  const files = pack.files.map(({ path }) => path);
+  for (const required of ['dist/index.js', 'README.md', 'LICENSE']) {
+    assert.ok(files.includes(required), `Missing packed file: ${required}`);
+  }
+  assert.ok(files.every((path) =>
+    ['README.md', 'LICENSE', 'package.json', 'dist/index.js'].includes(path) ||
+    /^dist\/(?:api|mcp)\/.+\.js$/.test(path),
+  ));
+  npm(['install', '--ignore-scripts', '--no-audit', join(consumer, pack.filename)], consumer);
+
+  const client = new Client({ name: 'npm-consumer-test', version: '1.0.0' });
+  try {
+    await client.connect(new StdioClientTransport({
+      command: process.execPath,
+      args: [npmCli, 'exec', '--offline', '--', 'euinvoice-api-mcp'],
+      cwd: consumer,
+      env: { EUINVOICE_API_KEY: 'synthetic-key' },
+      stderr: 'inherit',
+    }));
+    const { tools } = await client.listTools();
+    assert.equal(tools.length, 7);
+    assert.ok(tools.some(({ name }) => name === 'validate_invoice'));
+    console.log('Installed npm tarball and listed all 7 MCP tools over stdio.');
+  } finally {
+    await client.close();
+  }
+} finally {
+  await rm(consumer, { recursive: true, force: true });
+}

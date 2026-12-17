@@ -13,14 +13,31 @@ from your EU Invoice API account.
 
 ## Local setup
 
-This project is not yet published to npm. Build it locally:
+Requires Node.js 22.18 or later. Once
+[`@euinvoiceapi/mcp-server`](https://www.npmjs.com/package/@euinvoiceapi/mcp-server)
+is published, a client that accepts `mcpServers` configuration can run it via:
+
+```json
+{
+  "mcpServers": {
+    "euinvoice": {
+      "command": "npx",
+      "args": ["--yes", "@euinvoiceapi/mcp-server@0.1.0"],
+      "env": {
+        "EUINVOICE_API_KEY": "YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+
+Pin the version you have reviewed. To run from a source checkout instead:
 
 ```sh
 npm ci
 npm run build
 ```
 
-Requires Node.js 22.18 or later and an EU Invoice API account and API key.
 Configure your MCP client to run `node` with the absolute path to
 `dist/index.js`, and supply `EUINVOICE_API_KEY` in its environment. For example,
 in a client that accepts `mcpServers` configuration:
@@ -95,6 +112,7 @@ control.
 npm ci
 npm run typecheck
 npm test
+npm run test:consumer
 ```
 
 Tests use a mock API and synthetic data; they do not consume credits. Generation
@@ -108,6 +126,22 @@ change the tool routes or their behavior.
   validation and parsing from generation.
 - `src/api/` contains the HTTP client and generated public invoice schemas.
 - `test/` separates CLI startup tests from MCP tool integration tests.
+
+## Release to npm
+
+For the first release, run the tests above, then an authorized npm scope
+maintainer can submit it with `npm stage publish --access public` and approve it
+with 2FA. Use Node.js 24 and a current npm 11 CLI with staged publishing support.
+If OIDC is not configured yet, do not publish the matching GitHub Release until
+the initial npm package is live; record the first GitHub release before enabling
+the trusted publisher to avoid a second publish of the same version.
+
+For later releases, configure [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+for `euinvoiceapi/euinvoice-api-mcp` with workflow `publish.yml` and allow
+`npm publish`. No npm token is needed in GitHub Actions. Bump the package and
+lockfile versions together and publish a stable GitHub Release with a matching
+tag (for example `v0.1.1`) from `main`. The release workflow tests the package
+and publishes it; merging changes alone does not publish to npm.
 
 ## License
 
