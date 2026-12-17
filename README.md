@@ -140,16 +140,25 @@ For the first release, run the tests above and check `npm whoami` is the account
 with write access to the npm scope. If it returns an authentication error, run
 `npm login` and check again. Then submit with `npm stage publish --access public` and approve it
 with 2FA. Use Node.js 24 and a current npm 11 CLI with staged publishing support.
-If OIDC is not configured yet, do not publish the matching GitHub Release until
-the initial npm package is live; record the first GitHub release before enabling
-the trusted publisher to avoid a second publish of the same version.
+If the initial version was published manually, tag its npm `gitHead` rather
+than current `main`. A tag or GitHub Release draft does not publish to npm.
+Do not publish a stable GitHub Release for that version while the workflow
+would attempt to publish it again.
 
 For later releases, configure [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
 for `euinvoiceapi/euinvoice-api-mcp` with workflow `publish.yml` and allow
-`npm publish`. No npm token is needed in GitHub Actions. Bump the package and
-lockfile versions together and publish a stable GitHub Release with a matching
-tag (for example `v0.1.1`) from `main`. The release workflow tests the package
-and publishes it; merging changes alone does not publish to npm.
+`npm publish`. No npm token is needed in GitHub Actions.
+
+1. Bump the version in the package manifest and lockfile together in a PR.
+   Run `npm test` and `npm run test:consumer`; wait for `Verify MCP package`.
+2. After merge, verify that the merge commit is on `origin/main`, its package
+   version matches the intended tag, and that version is not yet on npm.
+3. Publish a stable GitHub Release with a matching tag (for example `v0.1.1`)
+   targeting that exact commit. Check the publish workflow and confirm the
+   version on npm. Merging changes alone does not publish to npm.
+
+The [MCP release skill](.github/skills/mcp-release/SKILL.md) mirrors this
+checklist for Copilot when working in this repository.
 
 ## License
 
