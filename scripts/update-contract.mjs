@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
 const response = await fetch('https://euinvoiceapi.com/openapi.json', {
   signal: AbortSignal.timeout(30_000),
@@ -28,5 +28,16 @@ const result = Object.fromEntries(
   }),
 );
 const output = `// Generated from the public OpenAPI document. Run npm run contract:update to refresh.\nexport const invoiceSchemas = ${JSON.stringify(result, null, 2)} as const;\n`;
-await writeFile(new URL('../src/api/invoice-schemas.ts', import.meta.url), output);
-console.error('Updated invoice input schemas; review the changes before use.');
+const target = new URL('../src/api/invoice-schemas.ts', import.meta.url);
+if (process.argv.includes('--check')) {
+  const current = await readFile(target, 'utf8');
+  if (current.replace(/\r\n/g, '\n') !== output) {
+    console.error('Public invoice input schemas differ. Run npm run contract:update and review the diff.');
+    process.exitCode = 1;
+  } else {
+    console.log('Invoice input schemas match the public OpenAPI document.');
+  }
+} else {
+  await writeFile(target, output);
+  console.log('Updated invoice input schemas; review the changes before use.');
+}

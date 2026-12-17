@@ -121,6 +121,13 @@ tool input schemas are derived from the public OpenAPI contract. Run
 then review changes and test the adapter. Updating schemas does not automatically
 change the tool routes or their behavior.
 
+CI checks every pull request and push to `main`, including installation from
+the npm tarball. A separate scheduled workflow runs `npm run contract:check`
+daily against the live OpenAPI document; it can also be run manually. It flags
+changes to the generation input schemas without editing files, opening a PR,
+bumping versions, or publishing. Review routes, responses and credit costs
+separately before deciding whether a new release is needed.
+
 - `src/index.ts` starts the local stdio process.
 - `src/mcp/` handles the MCP protocol. Its `tools/` directory separates
   validation and parsing from generation.

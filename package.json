@@ -28,7 +28,8 @@
     "test": "npm run build && node --test test/*.test.mjs",
     "test:consumer": "node scripts/test-consumer-install.mjs",
     "prepack": "node scripts/clean-package-output.mjs && npm run build",
-    "contract:update": "node scripts/update-contract.mjs"
+    "contract:update": "node scripts/update-contract.mjs",
+    "contract:check": "node scripts/update-contract.mjs --check"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
