@@ -69,8 +69,13 @@ Tool arguments do not accept keys, arbitrary URLs or filesystem paths.
 | `parse_zugferd_en16931` | Parse ZUGFeRD EN 16931 CII XML or embedded PDF XML | 1 |
 | `generate_xrechnung` | Generate XRechnung UBL or CII XML | 1 |
 | `generate_zugferd` | Generate PDF with the XRECHNUNG profile | 2 |
-| `generate_zugferd_en16931` | Generate an EN 16931 PDF, including supported final invoices with advances | 2 |
+| `generate_zugferd_en16931` | Generate an EN 16931 PDF, including final invoices with received advances and domestic German B2B replacement corrections | 2 |
 | `generate_zugferd_advance` | Generate a German B2B EN 16931 advance invoice PDF | 2 |
+
+For a replacement correction, use `generate_zugferd_en16931` with
+`invoiceTypeCode: "384"` and the original invoice number in
+`precedingInvoiceReference`. Send the full corrected invoice without advance
+settlement.
 
 Validation and parsing accept raw XML text (`application/xml`) or standard
 base64-encoded PDF bytes (`application/pdf`) in `data`. Generated PDFs are

@@ -726,26 +726,11 @@ export const invoiceSchemas = {
   "InputZugferdInvoiceDto": {
     "type": "object",
     "properties": {
-      "invoiceTypeCode": {
-        "type": "string",
-        "description": "Invoice type code (BT-3); defaults to 380 (invoice). Use 381 for a credit note.",
-        "default": "380",
-        "enum": [
-          "380",
-          "381"
-        ]
-      },
       "invoiceNumber": {
         "type": "string",
         "description": "Unique invoice identifier assigned by the seller.",
         "minLength": 1,
         "maxLength": 50
-      },
-      "precedingInvoiceReference": {
-        "type": "string",
-        "description": "Reference to the preceding invoice (BT-25); required when invoiceTypeCode is 381.",
-        "minLength": 1,
-        "maxLength": 256
       },
       "issueDate": {
         "type": "string",
@@ -1426,6 +1411,22 @@ export const invoiceSchemas = {
             "vatRate"
           ]
         }
+      },
+      "invoiceTypeCode": {
+        "type": "string",
+        "description": "Invoice (380, default), credit note (381), or replacement correction (384) for domestic German B2B. A correction cannot settle advances.",
+        "default": "380",
+        "enum": [
+          "380",
+          "381",
+          "384"
+        ]
+      },
+      "precedingInvoiceReference": {
+        "type": "string",
+        "description": "Preceding invoice number (BT-25). Required for a credit note or replacement correction; use the original invoice number for a correction.",
+        "minLength": 1,
+        "maxLength": 256
       },
       "buyerReference": {
         "type": "string",
