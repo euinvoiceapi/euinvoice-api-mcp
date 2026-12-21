@@ -34,6 +34,16 @@ test('advertises all invoice tools with complete generation schemas', async (t) 
     generate.inputSchema.properties.invoice.required.includes('buyerReference'),
   );
   assert.equal(generate.annotations.readOnlyHint, false);
+  for (const name of [
+    'generate_xrechnung',
+    'generate_zugferd',
+    'generate_zugferd_en16931',
+    'generate_zugferd_advance',
+  ]) {
+    const invoice = tools.find((tool) => tool.name === name).inputSchema.properties.invoice;
+    assert.equal(invoice.properties.sellerTaxRegistrationId?.type, 'string', name);
+    assert.ok(!invoice.required.includes('sellerTaxRegistrationId'), name);
+  }
 });
 
 test('advertises replacement corrections only for ZUGFeRD EN 16931', async (t) => {
@@ -117,6 +127,8 @@ test('routes all operations and preserves input and output types', async (t) => 
           invoiceTypeCode: '384',
           invoiceNumber: 'SYNTHETIC-CORRECTION',
           precedingInvoiceReference: 'SYNTHETIC-ORIGINAL',
+          seller: { vatId: 'DE123456789' },
+          sellerTaxRegistrationId: '012/345/67890',
         },
         ruleset: 'zugferd-2.5.2',
       },

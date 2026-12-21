@@ -130,6 +130,13 @@ export const invoiceSchemas = {
           }
         ]
       },
+      "sellerTaxRegistrationId": {
+        "type": "string",
+        "description": "Seller tax registration identifier (BT-32), such as a German Steuernummer. Supply as text in this field, not in seller.vatId (BT-31). For generation, BT-32 alone does not satisfy BR-CO-26; this API does not accept BT-29 or BT-30 as generation inputs.",
+        "minLength": 1,
+        "maxLength": 256,
+        "pattern": "\\S"
+      },
       "buyer": {
         "description": "The customer legal entity, its VAT ID when available, and postal address.",
         "allOf": [
@@ -837,6 +844,13 @@ export const invoiceSchemas = {
             ]
           }
         ]
+      },
+      "sellerTaxRegistrationId": {
+        "type": "string",
+        "description": "Seller tax registration identifier (BT-32), such as a German Steuernummer. Supply as text in this field, not in seller.vatId (BT-31). For generation, BT-32 alone does not satisfy BR-CO-26; this API does not accept BT-29 or BT-30 as generation inputs.",
+        "minLength": 1,
+        "maxLength": 256,
+        "pattern": "\\S"
       },
       "buyer": {
         "description": "The customer legal entity, its VAT ID when available, and postal address.",
@@ -1675,6 +1689,13 @@ export const invoiceSchemas = {
             ]
           }
         ]
+      },
+      "sellerTaxRegistrationId": {
+        "type": "string",
+        "description": "Seller tax registration identifier (BT-32), such as a German Steuernummer. Supply as text in this field, not in seller.vatId (BT-31). For generation, BT-32 alone does not satisfy BR-CO-26; this API does not accept BT-29 or BT-30 as generation inputs.",
+        "minLength": 1,
+        "maxLength": 256,
+        "pattern": "\\S"
       },
       "buyer": {
         "description": "The customer legal entity, its VAT ID when available, and postal address.",
