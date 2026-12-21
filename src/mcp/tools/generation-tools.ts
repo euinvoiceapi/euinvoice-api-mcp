@@ -42,7 +42,7 @@ export const generationTools = [
   ),
   new InvoiceTool(
     'generate_zugferd_en16931',
-    'Generate a ZUGFeRD EN 16931 PDF, including supported final invoices with received advances. Returns base64 PDF. Costs 2 credits.',
+    'Generate a ZUGFeRD EN 16931 PDF, including final invoices with received advances and domestic German B2B replacement corrections. Returns base64 PDF. Costs 2 credits.',
     ruledInvoiceArgs,
     (args) =>
       generationRequest(

@@ -36,6 +36,27 @@ test('advertises all invoice tools with complete generation schemas', async (t) 
   assert.equal(generate.annotations.readOnlyHint, false);
 });
 
+test('advertises replacement corrections only for ZUGFeRD EN 16931', async (t) => {
+  const client = await connectClient(t, () => {
+    throw new Error('unexpected request');
+  });
+  const { tools } = await client.listTools();
+  const invoiceProperties = (name) =>
+    tools.find((tool) => tool.name === name).inputSchema.properties.invoice
+      .properties;
+
+  const en16931 = invoiceProperties('generate_zugferd_en16931');
+  assert.ok(en16931.invoiceTypeCode.enum.includes('384'));
+  assert.match(en16931.precedingInvoiceReference.description, /original invoice number/);
+  for (const name of [
+    'generate_xrechnung',
+    'generate_zugferd',
+    'generate_zugferd_advance',
+  ]) {
+    assert.ok(!invoiceProperties(name).invoiceTypeCode?.enum?.includes('384'), name);
+  }
+});
+
 test('routes all operations and preserves input and output types', async (t) => {
   const calls = [];
   const fetchApi = async (url, init) => {
@@ -91,7 +112,14 @@ test('routes all operations and preserves input and output types', async (t) => 
     ['generate_zugferd', { invoice: {} }, '/generate/zugferd'],
     [
       'generate_zugferd_en16931',
-      { invoice: {}, ruleset: 'zugferd-2.5.2' },
+      {
+        invoice: {
+          invoiceTypeCode: '384',
+          invoiceNumber: 'SYNTHETIC-CORRECTION',
+          precedingInvoiceReference: 'SYNTHETIC-ORIGINAL',
+        },
+        ruleset: 'zugferd-2.5.2',
+      },
       '/generate/zugferd/en16931?ruleset=zugferd-2.5.2',
     ],
     [
@@ -117,6 +145,8 @@ test('routes all operations and preserves input and output types', async (t) => 
       assert.equal(Buffer.from(call.init.body).toString(), '%PDF');
     if (name === 'generate_xrechnung')
       assert.equal(data(response).data, '<invoice/>');
+    if (name === 'generate_zugferd_en16931')
+      assert.deepEqual(JSON.parse(call.init.body), args.invoice);
     if (name === 'generate_zugferd')
       assert.equal(
         Buffer.from(data(response).data, 'base64').toString(),
