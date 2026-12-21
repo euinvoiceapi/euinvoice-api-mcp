@@ -77,6 +77,11 @@ For a replacement correction, use `generate_zugferd_en16931` with
 `precedingInvoiceReference`. Send the full corrected invoice without advance
 settlement.
 
+For a German Steuernummer (BT-32), use the optional string
+`invoice.sellerTaxRegistrationId`, separate from `invoice.seller.vatId` (BT-31).
+BT-32 alone is not enough for generation. Both parse tools pass through the
+API's parsed identifiers when present. See the [seller identifier guide](https://euinvoiceapi.com/docs#seller-tax-identifiers).
+
 Validation and parsing accept raw XML text (`application/xml`) or standard
 base64-encoded PDF bytes (`application/pdf`) in `data`. Generated PDFs are
 returned as base64 in `data`; generated XML is returned as text. JSON reports
