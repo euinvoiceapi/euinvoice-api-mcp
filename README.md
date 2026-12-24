@@ -1,5 +1,7 @@
 # EU Invoice API MCP server
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/euinvoiceapi-euinvoice-api-mcp-nupysj?v=55cd1bfe38eee97c45421cb503a4ee5e)](https://m8ven.ai/mcp/euinvoiceapi-euinvoice-api-mcp-nupysj?s=readme)
+
 A local MCP server for generating, validating, and parsing German XRechnung and
 ZUGFeRD invoices through [EU Invoice API](https://euinvoiceapi.com/). The
 server communicates over stdio; it does not host an HTTP endpoint.
