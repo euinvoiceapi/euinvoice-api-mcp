@@ -1,6 +1,6 @@
 {
   "name": "@euinvoiceapi/mcp-server",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "MCP server for generating, validating, and parsing European e-invoices with EU Invoice API.",
   "license": "MIT",
   "repository": {
