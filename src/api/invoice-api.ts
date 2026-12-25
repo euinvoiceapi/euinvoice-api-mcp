@@ -1,4 +1,4 @@
-const invoiceBase = 'https://euinvoiceapi.com/v1/markets/de/invoices';
+const marketsBase = 'https://euinvoiceapi.com/v1/markets';
 const mediaTypes = {
   json: 'application/json',
   xml: 'application/xml',
@@ -6,6 +6,7 @@ const mediaTypes = {
 } as const;
 
 export interface InvoiceRequest {
+  market: 'de' | 'fr';
   path: string;
   contentType: (typeof mediaTypes)[keyof typeof mediaTypes];
   body: string | Uint8Array<ArrayBuffer>;
@@ -39,7 +40,7 @@ export class InvoiceApiClient {
   async execute(request: InvoiceRequest): Promise<InvoiceApiResult> {
     let response: Response;
     try {
-      response = await this.fetchApi(`${invoiceBase}${request.path}`, {
+      response = await this.fetchApi(`${marketsBase}/${request.market}/invoices${request.path}`, {
         method: 'POST',
         headers: {
           'X-API-Key': this.apiKey,

@@ -3,8 +3,8 @@
 [![M8ven Score](https://m8ven.ai/badge/mcp/euinvoiceapi-euinvoice-api-mcp-nupysj?v=55cd1bfe38eee97c45421cb503a4ee5e)](https://m8ven.ai/mcp/euinvoiceapi-euinvoice-api-mcp-nupysj?s=readme)
 
 A local MCP server for generating, validating, and parsing German XRechnung and
-ZUGFeRD invoices through [EU Invoice API](https://euinvoiceapi.com/). The
-server communicates over stdio; it does not host an HTTP endpoint.
+ZUGFeRD and French Factur-X invoices through [EU Invoice API](https://euinvoiceapi.com/).
+The server communicates over stdio; it does not host an HTTP endpoint.
 
 ## Get an API key and credits
 
@@ -73,6 +73,10 @@ Tool arguments do not accept keys, arbitrary URLs or filesystem paths.
 | `generate_zugferd` | Generate PDF with the XRECHNUNG profile | 2 |
 | `generate_zugferd_en16931` | Generate an EN 16931 PDF, including final invoices with received advances and domestic German B2B replacement corrections | 2 |
 | `generate_zugferd_advance` | Generate a German B2B EN 16931 advance invoice PDF | 2 |
+| `generate_factur_x_xml` | Generate Factur-X CII XML (`MINIMUM`, `BASIC` or `EN16931`; defaults to `EN16931`) | 1 |
+| `generate_factur_x_pdf` | Generate Factur-X PDF/A-3 with `EN16931` CII embedded as `factur-x.xml` | 2 |
+| `validate_factur_x` | Validate Factur-X CII XML or hybrid PDF (`MINIMUM`, `BASIC` or `EN16931`) | 1 |
+| `parse_factur_x` | Read declared fields from Factur-X CII XML or hybrid PDF (`MINIMUM`, `BASIC` or `EN16931`) | 1 |
 
 For a replacement correction, use `generate_zugferd_en16931` with
 `invoiceTypeCode: "384"` and the original invoice number in
@@ -81,8 +85,20 @@ settlement.
 
 For a German Steuernummer (BT-32), use the optional string
 `invoice.sellerTaxRegistrationId`, separate from `invoice.seller.vatId` (BT-31).
-BT-32 alone is not enough for generation. Both parse tools pass through the
+BT-32 alone is not enough for generation. The German parse tools pass through the
 API's parsed identifiers when present. See the [seller identifier guide](https://euinvoiceapi.com/docs#seller-tax-identifiers).
+
+For Factur-X generation, use `seller.siren` or `buyer.siren` for the
+nine-digit French enterprise identifier (scheme `0002`), and `seller.siret`
+or `buyer.siret` for the fourteen-digit establishment identifier (scheme
+`0009`). These are string fields inside `invoice` and are distinct from
+`vatId` and electronic routing addresses. For domestic B2B, use buyer
+`electronicAddressSchemeId: "0225"` with an `electronicAddress` that starts
+with its SIREN, without a scheme prefix.
+
+Only Factur-X `EN16931` is checked against FNFE-MPE BR-FR-CTC 1.4.0.04
+(XP Z12-012 1.4). `MINIMUM` and `BASIC` are not French B2B reform profiles.
+Document checks do not certify legal compliance or platform acceptance.
 
 Validation and parsing accept raw XML text (`application/xml`) or standard
 base64-encoded PDF bytes (`application/pdf`) in `data`. Generated PDFs are
@@ -91,9 +107,13 @@ and parsed data are returned as JSON in `data`. The server does not read or
 write document files; the MCP client must handle importing or saving them.
 Tool results also include the credit headers when supplied by the API.
 
-Validation checks XML, including XML embedded in PDF; it does **not** check
-PDF/A conformance or consistency with the visible PDF. A completed check can
-return `valid: false` without being an API error. Parsing is not validation.
+German `validate_invoice` checks XML, including embedded XML, but does **not**
+check PDF/A conformance. For hybrid PDFs, `validate_factur_x` reports CII XML
+validation (`xmlValid`) and PDF/A-3 conformance (`pdfA3Conformant`) separately.
+Neither validator compares the visible PDF with the XML. A completed check can
+return `valid: false` without being an API error. Parsing is not validation;
+`parse_factur_x` reads declared amounts without recalculating them, and
+`MINIMUM` has no invoice lines.
 Generation can fail with validation errors. The API returns error details in
 the MCP tool result. Failed or timed-out requests are not retried automatically:
 after a timeout, the outcome and credit charge can be uncertain, so check before
@@ -171,6 +191,10 @@ for `euinvoiceapi/euinvoice-api-mcp` with workflow `publish.yml` and allow
 
 The [MCP release skill](.github/skills/mcp-release/SKILL.md) mirrors this
 checklist for Copilot when working in this repository.
+
+## Maintainer
+
+Maintained by [Mateusz Zastawny (`@mzartdev`)](https://github.com/mzartdev).
 
 ## License
 

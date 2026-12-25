@@ -27,7 +27,7 @@ test('advertises all invoice tools with complete generation schemas', async (t) 
     throw new Error('unexpected request');
   });
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 7);
+  assert.equal(tools.length, 11);
   const generate = tools.find((tool) => tool.name === 'generate_xrechnung');
   assert.ok(generate.inputSchema.properties.invoice.properties.seller);
   assert.ok(
@@ -44,6 +44,24 @@ test('advertises all invoice tools with complete generation schemas', async (t) 
     assert.equal(invoice.properties.sellerTaxRegistrationId?.type, 'string', name);
     assert.ok(!invoice.required.includes('sellerTaxRegistrationId'), name);
   }
+});
+
+test('advertises the French invoice schema and reserves profile selection for XML generation', async (t) => {
+  const client = await connectClient(t, () => {
+    throw new Error('unexpected request');
+  });
+  const { tools } = await client.listTools();
+  const xml = tools.find(({ name }) => name === 'generate_factur_x_xml').inputSchema;
+  const pdf = tools.find(({ name }) => name === 'generate_factur_x_pdf').inputSchema;
+  assert.deepEqual(xml.properties.profile.enum, ['MINIMUM', 'BASIC', 'EN16931']);
+  assert.ok(!xml.required.includes('profile'));
+  assert.equal(pdf.properties.profile, undefined);
+  assert.deepEqual(pdf.properties.invoice, xml.properties.invoice);
+  const seller = xml.properties.invoice.properties.seller.allOf[0].properties;
+  assert.equal(seller.siren.pattern, '^[0-9]{9}$');
+  assert.match(seller.siren.description, /0002/);
+  assert.equal(seller.siret.pattern, '^[0-9]{14}$');
+  assert.match(seller.siret.description, /0009/);
 });
 
 test('advertises replacement corrections only for ZUGFeRD EN 16931', async (t) => {
@@ -67,7 +85,7 @@ test('advertises replacement corrections only for ZUGFeRD EN 16931', async (t) =
   }
 });
 
-test('routes all operations and preserves input and output types', async (t) => {
+test('routes German operations and preserves input and output types', async (t) => {
   const calls = [];
   const fetchApi = async (url, init) => {
     calls.push({ url, init });
@@ -166,6 +184,88 @@ test('routes all operations and preserves input and output types', async (t) => 
       );
   }
   assert.equal(calls.length, 7);
+});
+
+test('generates Factur-X XML for each profile or the API default, and PDF without a profile', async (t) => {
+  const calls = [];
+  const client = await connectClient(t, async (url, init) => {
+    calls.push({ url: new URL(url), init });
+    const pdf = url.endsWith('/pdf');
+    return new Response(pdf ? Buffer.from('%PDF-example') : '<invoice/>', {
+      headers: {
+        'Content-Type': pdf ? 'application/pdf' : 'application/xml',
+        'X-Credits-Cost': pdf ? '2' : '1',
+      },
+    });
+  });
+  const invoice = { seller: { siren: '123456782', siret: '12345678200010' } };
+  for (const profile of [undefined, 'MINIMUM', 'BASIC', 'EN16931']) {
+    const response = await client.callTool({
+      name: 'generate_factur_x_xml',
+      arguments: profile ? { invoice, profile } : { invoice },
+    });
+    assert.equal(response.isError, false);
+    const { url, init } = calls.at(-1);
+    assert.equal(url.origin + url.pathname, 'https://euinvoiceapi.com/v1/markets/fr/invoices/generate/factur-x/xml');
+    assert.equal(url.search, profile ? `?profile=${profile}` : '');
+    assert.equal(init.headers['Content-Type'], 'application/json');
+    assert.deepEqual(JSON.parse(init.body), invoice);
+    assert.equal(data(response).data, '<invoice/>');
+    assert.equal(data(response).creditsCost, '1');
+  }
+  const pdf = await client.callTool({
+    name: 'generate_factur_x_pdf',
+    arguments: { invoice },
+  });
+  assert.equal(pdf.isError, false);
+  assert.equal(calls.at(-1).url.href, 'https://euinvoiceapi.com/v1/markets/fr/invoices/generate/factur-x/pdf');
+  assert.equal(Buffer.from(data(pdf).data, 'base64').toString(), '%PDF-example');
+  assert.equal(data(pdf).creditsCost, '2');
+
+  for (const [name, profile] of [
+    ['generate_factur_x_xml', 'EXTENDED'],
+    ['generate_factur_x_pdf', 'EN16931'],
+  ]) {
+    const rejected = await client.callTool({ name, arguments: { invoice, profile } });
+    assert.equal(rejected.isError, true);
+  }
+  assert.equal(calls.length, 5);
+});
+
+test('routes French document tools and preserves separate CII and PDF/A-3 results', async (t) => {
+  const calls = [];
+  const report = {
+    profile: 'EN16931',
+    inputFormat: 'pdf',
+    valid: false,
+    xmlValid: true,
+    pdfA3Conformant: false,
+    issues: [],
+  };
+  const parsed = { profile: 'MINIMUM', items: [] };
+  const client = await connectClient(t, async (url, init) => {
+    calls.push({ url, init });
+    return Response.json(url.endsWith('/validate') ? report : parsed);
+  });
+  const validated = await client.callTool({
+    name: 'validate_factur_x',
+    arguments: { contentType: 'application/pdf', data: 'JVBERg==' },
+  });
+  assert.equal(validated.isError, false);
+  assert.deepEqual(data(validated).data, report);
+  assert.equal(calls[0].url, 'https://euinvoiceapi.com/v1/markets/fr/invoices/validate');
+  assert.equal(calls[0].init.headers['Content-Type'], 'application/pdf');
+  assert.equal(Buffer.from(calls[0].init.body).toString(), '%PDF');
+
+  const parsedResponse = await client.callTool({
+    name: 'parse_factur_x',
+    arguments: { contentType: 'application/xml', data: '<invoice/>' },
+  });
+  assert.equal(parsedResponse.isError, false);
+  assert.deepEqual(data(parsedResponse).data, parsed);
+  assert.equal(calls[1].url, 'https://euinvoiceapi.com/v1/markets/fr/invoices/parse');
+  assert.equal(calls[1].init.headers['Content-Type'], 'application/xml');
+  assert.equal(calls[1].init.body, '<invoice/>');
 });
 
 test('invalid input and API failures are explicit and never automatically retried', async (t) => {
