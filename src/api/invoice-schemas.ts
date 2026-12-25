@@ -1915,5 +1915,381 @@ export const invoiceSchemas = {
       "expectedServiceDate",
       "dueDate"
     ]
+  },
+  "FacturXInputDto": {
+    "type": "object",
+    "properties": {
+      "invoiceNumber": {
+        "type": "string",
+        "description": "Invoice identifier (BT-1).",
+        "minLength": 1,
+        "maxLength": 35,
+        "pattern": "^[A-Za-z0-9._/-]+$"
+      },
+      "invoiceTypeCode": {
+        "type": "string",
+        "description": "Invoice (380, default) or credit note (381).",
+        "default": "380",
+        "enum": [
+          "380",
+          "381"
+        ]
+      },
+      "issueDate": {
+        "type": "string",
+        "description": "Invoice issue date (YYYY-MM-DD).",
+        "minLength": 1,
+        "format": "date"
+      },
+      "currency": {
+        "type": "string",
+        "description": "ISO 4217 currency code.",
+        "minLength": 1,
+        "pattern": "^[A-Z]{3}$"
+      },
+      "buyerReference": {
+        "type": "string",
+        "description": "Buyer reference (BT-10), if applicable.",
+        "maxLength": 130,
+        "pattern": "\\S"
+      },
+      "precedingInvoiceReference": {
+        "type": "string",
+        "description": "Original invoice number for a credit note, if applicable.",
+        "maxLength": 35,
+        "pattern": "^[A-Za-z0-9._/-]+$"
+      },
+      "transactionCode": {
+        "type": "string",
+        "description": "French BAR processing category, such as B2B, B2BINT, B2C or OUTOFSCOPE. Not serialized in MINIMUM.",
+        "enum": [
+          "B2B",
+          "B2BINT",
+          "B2C",
+          "B2CINT",
+          "OUTOFSCOPE",
+          "ARCHIVEONLY"
+        ]
+      },
+      "operationCategory": {
+        "type": "string",
+        "description": "French billing framework for ordinary supplies of goods, services or both. Not serialized in MINIMUM.",
+        "enum": [
+          "B1",
+          "S1",
+          "M1"
+        ]
+      },
+      "recoveryFeeNote": {
+        "type": "string",
+        "description": "Issuer-supplied recovery-fee note (PMT); required for the French EN 16931 rule set.",
+        "maxLength": 500,
+        "pattern": "\\S"
+      },
+      "latePaymentPenaltyNote": {
+        "type": "string",
+        "description": "Issuer-supplied late-payment penalty note (PMD); required for the French EN 16931 rule set.",
+        "maxLength": 500,
+        "pattern": "\\S"
+      },
+      "earlyPaymentDiscountNote": {
+        "type": "string",
+        "description": "Issuer-supplied early-payment discount note (AAB); required for the French EN 16931 rule set.",
+        "maxLength": 500,
+        "pattern": "\\S"
+      },
+      "seller": {
+        "description": "Supplier details.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Registered name of the seller or buyer.",
+                "minLength": 1,
+                "maxLength": 140,
+                "pattern": "\\S"
+              },
+              "address": {
+                "description": "Postal address.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "streetName": {
+                        "type": "string",
+                        "description": "Postal address line (BT-35/BT-50).",
+                        "minLength": 1,
+                        "maxLength": 120,
+                        "pattern": "\\S"
+                      },
+                      "postalCode": {
+                        "type": "string",
+                        "description": "Postal code (BT-38/BT-53).",
+                        "minLength": 1,
+                        "maxLength": 20,
+                        "pattern": "\\S"
+                      },
+                      "city": {
+                        "type": "string",
+                        "description": "City name (BT-37/BT-52).",
+                        "minLength": 1,
+                        "maxLength": 80,
+                        "pattern": "\\S"
+                      },
+                      "countryCode": {
+                        "type": "string",
+                        "description": "ISO 3166-1 alpha-2 country code (BT-40/BT-55).",
+                        "minLength": 1,
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    },
+                    "required": [
+                      "streetName",
+                      "postalCode",
+                      "city",
+                      "countryCode"
+                    ]
+                  }
+                ]
+              },
+              "siren": {
+                "type": "string",
+                "description": "Nine-digit French national enterprise number, scheme 0002.",
+                "pattern": "^[0-9]{9}$"
+              },
+              "siret": {
+                "type": "string",
+                "description": "Fourteen-digit French establishment number, scheme 0009.",
+                "pattern": "^[0-9]{14}$"
+              },
+              "vatId": {
+                "type": "string",
+                "description": "VAT identifier; French identifiers use FR, two control characters, then the nine-digit SIREN.",
+                "pattern": "^(FR[A-HJ-NP-Z0-9]{2}[0-9]{9}|(?!FR)[A-Z]{2}[A-Z0-9]{2,18})$"
+              },
+              "electronicAddress": {
+                "type": "string",
+                "description": "Electronic routing address, without the scheme prefix. Required for seller and buyer under the French EN 16931 rules. For domestic B2B, the buyer address starts with its SIREN.",
+                "maxLength": 130,
+                "pattern": "\\S"
+              },
+              "electronicAddressSchemeId": {
+                "type": "string",
+                "description": "Four-digit electronic address scheme identifier. For domestic B2B, use 0225 for the buyer routing address, distinct from its SIREN legal identifier scheme 0002.",
+                "pattern": "^[0-9]{4}$"
+              }
+            },
+            "required": [
+              "name",
+              "address"
+            ]
+          }
+        ]
+      },
+      "buyer": {
+        "description": "Buyer details.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Registered name of the seller or buyer.",
+                "minLength": 1,
+                "maxLength": 140,
+                "pattern": "\\S"
+              },
+              "address": {
+                "description": "Postal address.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "streetName": {
+                        "type": "string",
+                        "description": "Postal address line (BT-35/BT-50).",
+                        "minLength": 1,
+                        "maxLength": 120,
+                        "pattern": "\\S"
+                      },
+                      "postalCode": {
+                        "type": "string",
+                        "description": "Postal code (BT-38/BT-53).",
+                        "minLength": 1,
+                        "maxLength": 20,
+                        "pattern": "\\S"
+                      },
+                      "city": {
+                        "type": "string",
+                        "description": "City name (BT-37/BT-52).",
+                        "minLength": 1,
+                        "maxLength": 80,
+                        "pattern": "\\S"
+                      },
+                      "countryCode": {
+                        "type": "string",
+                        "description": "ISO 3166-1 alpha-2 country code (BT-40/BT-55).",
+                        "minLength": 1,
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    },
+                    "required": [
+                      "streetName",
+                      "postalCode",
+                      "city",
+                      "countryCode"
+                    ]
+                  }
+                ]
+              },
+              "siren": {
+                "type": "string",
+                "description": "Nine-digit French national enterprise number, scheme 0002.",
+                "pattern": "^[0-9]{9}$"
+              },
+              "siret": {
+                "type": "string",
+                "description": "Fourteen-digit French establishment number, scheme 0009.",
+                "pattern": "^[0-9]{14}$"
+              },
+              "vatId": {
+                "type": "string",
+                "description": "VAT identifier; French identifiers use FR, two control characters, then the nine-digit SIREN.",
+                "pattern": "^(FR[A-HJ-NP-Z0-9]{2}[0-9]{9}|(?!FR)[A-Z]{2}[A-Z0-9]{2,18})$"
+              },
+              "electronicAddress": {
+                "type": "string",
+                "description": "Electronic routing address, without the scheme prefix. Required for seller and buyer under the French EN 16931 rules. For domestic B2B, the buyer address starts with its SIREN.",
+                "maxLength": 130,
+                "pattern": "\\S"
+              },
+              "electronicAddressSchemeId": {
+                "type": "string",
+                "description": "Four-digit electronic address scheme identifier. For domestic B2B, use 0225 for the buyer routing address, distinct from its SIREN legal identifier scheme 0002.",
+                "pattern": "^[0-9]{4}$"
+              }
+            },
+            "required": [
+              "name",
+              "address"
+            ]
+          }
+        ]
+      },
+      "payment": {
+        "description": "Payment instructions, omitted from MINIMUM CII.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "meansCode": {
+                "type": "string",
+                "description": "UNCL 4461 payment means code.",
+                "minLength": 1,
+                "pattern": "^[0-9]{1,3}$"
+              },
+              "payeeAccountIdentifier": {
+                "type": "string",
+                "description": "Payee IBAN for bank transfer.",
+                "pattern": "^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$"
+              },
+              "paymentTerms": {
+                "type": "string",
+                "description": "Human-readable payment terms.",
+                "maxLength": 500,
+                "pattern": "\\S"
+              },
+              "dueDate": {
+                "type": "string",
+                "description": "Payment due date (YYYY-MM-DD).",
+                "format": "date"
+              }
+            },
+            "required": [
+              "meansCode"
+            ]
+          }
+        ]
+      },
+      "items": {
+        "description": "Invoice lines used to derive totals. MINIMUM carries totals, not invoice lines.",
+        "minItems": 1,
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string",
+              "description": "Name of the good or service.",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "\\S"
+            },
+            "quantity": {
+              "type": "string",
+              "description": "Positive billed quantity as a decimal string.",
+              "minLength": 1,
+              "pattern": "^(?!0(?:\\.0+)?$)(?:0|[1-9][0-9]{0,8})(?:\\.[0-9]{1,8})?$"
+            },
+            "unitCode": {
+              "type": "string",
+              "description": "UNECE unit code, for example C62 for one unit.",
+              "minLength": 1,
+              "pattern": "^[A-Z0-9]{2,3}$"
+            },
+            "unitPrice": {
+              "type": "string",
+              "description": "Net unit price as a decimal string, excluding VAT.",
+              "minLength": 1,
+              "pattern": "^(?:0|[1-9][0-9]{0,8})(?:\\.[0-9]{1,4})?$"
+            },
+            "vatCategory": {
+              "type": "string",
+              "description": "EN 16931 VAT category for the line.",
+              "enum": [
+                "S",
+                "Z",
+                "E",
+                "G",
+                "K",
+                "AE",
+                "O"
+              ]
+            },
+            "vatRate": {
+              "type": "string",
+              "description": "VAT percentage as a decimal string.",
+              "minLength": 1,
+              "pattern": "^(?:(?:0|7|10|13|20)(?:\\.0{1,2})?|(?:0\\.9|2\\.1|5\\.5|8\\.5|9\\.2|9\\.6|19\\.6|20\\.6)0?|1\\.05|1\\.75)$"
+            },
+            "taxExemptionReason": {
+              "type": "string",
+              "description": "Reason for exemption or non-standard VAT treatment when required.",
+              "maxLength": 300,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "description",
+            "quantity",
+            "unitCode",
+            "unitPrice",
+            "vatCategory",
+            "vatRate"
+          ]
+        }
+      }
+    },
+    "required": [
+      "invoiceNumber",
+      "issueDate",
+      "currency",
+      "seller",
+      "buyer",
+      "items"
+    ]
   }
 } as const;
