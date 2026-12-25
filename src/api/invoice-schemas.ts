@@ -2071,14 +2071,14 @@ export const invoiceSchemas = {
               },
               "electronicAddress": {
                 "type": "string",
-                "description": "Electronic routing address, without the scheme prefix. Required for seller and buyer under the French EN 16931 rules. For domestic B2B, the buyer address starts with its SIREN.",
+                "description": "Electronic routing address without the scheme prefix, or an email address when the scheme is EM. Required for seller and buyer under the French EN 16931 rules. For domestic B2B, the buyer address starts with its SIREN.",
                 "maxLength": 130,
                 "pattern": "\\S"
               },
               "electronicAddressSchemeId": {
                 "type": "string",
-                "description": "Four-digit electronic address scheme identifier. For domestic B2B, use 0225 for the buyer routing address, distinct from its SIREN legal identifier scheme 0002.",
-                "pattern": "^[0-9]{4}$"
+                "description": "Four-digit electronic address scheme identifier, or EM for email (for example, for a domestic B2C buyer). For domestic B2B, use 0225 for the buyer routing address, distinct from its SIREN legal identifier scheme 0002.",
+                "pattern": "^(?:[0-9]{4}|EM)$"
               }
             },
             "required": [
@@ -2161,14 +2161,14 @@ export const invoiceSchemas = {
               },
               "electronicAddress": {
                 "type": "string",
-                "description": "Electronic routing address, without the scheme prefix. Required for seller and buyer under the French EN 16931 rules. For domestic B2B, the buyer address starts with its SIREN.",
+                "description": "Electronic routing address without the scheme prefix, or an email address when the scheme is EM. Required for seller and buyer under the French EN 16931 rules. For domestic B2B, the buyer address starts with its SIREN.",
                 "maxLength": 130,
                 "pattern": "\\S"
               },
               "electronicAddressSchemeId": {
                 "type": "string",
-                "description": "Four-digit electronic address scheme identifier. For domestic B2B, use 0225 for the buyer routing address, distinct from its SIREN legal identifier scheme 0002.",
-                "pattern": "^[0-9]{4}$"
+                "description": "Four-digit electronic address scheme identifier, or EM for email (for example, for a domestic B2C buyer). For domestic B2B, use 0225 for the buyer routing address, distinct from its SIREN legal identifier scheme 0002.",
+                "pattern": "^(?:[0-9]{4}|EM)$"
               }
             },
             "required": [
