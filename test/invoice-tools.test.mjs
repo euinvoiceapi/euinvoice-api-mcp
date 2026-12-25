@@ -62,6 +62,11 @@ test('advertises the French invoice schema and reserves profile selection for XM
   assert.match(seller.siren.description, /0002/);
   assert.equal(seller.siret.pattern, '^[0-9]{14}$');
   assert.match(seller.siret.description, /0009/);
+  const buyer = xml.properties.invoice.properties.buyer.allOf[0].properties;
+  const scheme = new RegExp(buyer.electronicAddressSchemeId.pattern);
+  assert.match('EM', scheme);
+  assert.match('0225', scheme);
+  assert.doesNotMatch('EMAIL', scheme);
 });
 
 test('advertises replacement corrections only for ZUGFeRD EN 16931', async (t) => {
@@ -198,7 +203,14 @@ test('generates Factur-X XML for each profile or the API default, and PDF withou
       },
     });
   });
-  const invoice = { seller: { siren: '123456782', siret: '12345678200010' } };
+  const invoice = {
+    transactionCode: 'B2C',
+    seller: { siren: '123456782', siret: '12345678200010' },
+    buyer: {
+      electronicAddressSchemeId: 'EM',
+      electronicAddress: 'consumer@example.test',
+    },
+  };
   for (const profile of [undefined, 'MINIMUM', 'BASIC', 'EN16931']) {
     const response = await client.callTool({
       name: 'generate_factur_x_xml',
@@ -219,6 +231,7 @@ test('generates Factur-X XML for each profile or the API default, and PDF withou
   });
   assert.equal(pdf.isError, false);
   assert.equal(calls.at(-1).url.href, 'https://euinvoiceapi.com/v1/markets/fr/invoices/generate/factur-x/pdf');
+  assert.deepEqual(JSON.parse(calls.at(-1).init.body), invoice);
   assert.equal(Buffer.from(data(pdf).data, 'base64').toString(), '%PDF-example');
   assert.equal(data(pdf).creditsCost, '2');
 

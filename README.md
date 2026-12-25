@@ -96,6 +96,10 @@ or `buyer.siret` for the fourteen-digit establishment identifier (scheme
 `electronicAddressSchemeId: "0225"` with an `electronicAddress` that starts
 with its SIREN, without a scheme prefix.
 
+For domestic B2C (`transactionCode: "B2C"`), set the buyer's
+`electronicAddressSchemeId` to `"EM"` and `electronicAddress` to the buyer's
+email address without a scheme prefix.
+
 Only Factur-X `EN16931` is checked against FNFE-MPE BR-FR-CTC 1.4.0.04
 (XP Z12-012 1.4). `MINIMUM` and `BASIC` are not French B2B reform profiles.
 Document checks do not certify legal compliance or platform acceptance.
