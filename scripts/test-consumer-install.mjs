@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +29,13 @@ try {
   ));
   await writeFile(join(consumer, 'package.json'), '{"private":true}\n');
   npm(['install', '--ignore-scripts', '--no-audit', join(consumer, pack.filename)], consumer);
+  const installed = join(consumer, 'node_modules', '@euinvoiceapi', 'mcp-server');
+  const readme = await readFile(join(installed, 'README.md'), 'utf8');
+  const setupExample = readme.match(/```json\n([\s\S]*?)\n```/)?.[1];
+  assert.ok(setupExample, 'Missing MCP setup example in packed README');
+  const setup = JSON.parse(setupExample);
+  assert.equal(setup.mcpServers?.euinvoice?.args?.[1], `${pack.name}@${pack.version}`,
+    'Packed README must pin the package version being released');
 
   const client = new Client({ name: 'npm-consumer-test', version: '1.0.0' });
   try {
@@ -39,6 +46,7 @@ try {
       env: { EUINVOICE_API_KEY: 'synthetic-key' },
       stderr: 'inherit',
     }));
+    assert.equal(client.getServerVersion()?.version, pack.version);
     const { tools } = await client.listTools();
     assert.equal(tools.length, 14);
     assert.ok(tools.some(({ name }) => name === 'validate_invoice'));

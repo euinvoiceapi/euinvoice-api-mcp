@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import {
@@ -20,8 +21,9 @@ function toolResult(value: unknown, isError = false) {
 }
 
 export class InvoiceMcpServer {
+  private static readonly version = InvoiceMcpServer.readPackageVersion();
   private readonly server = new Server(
-    { name: 'euinvoice-api-mcp', version: '0.1.0' },
+    { name: 'euinvoice-api-mcp', version: InvoiceMcpServer.version },
     { capabilities: { tools: {} } },
   );
   private readonly tools = new Map<string, InvoiceToolHandler>(
@@ -44,6 +46,14 @@ export class InvoiceMcpServer {
 
   connect(transport: Transport): Promise<void> {
     return this.server.connect(transport);
+  }
+
+  private static readPackageVersion(): string {
+    const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+    if (typeof version !== 'string' || !version) {
+      throw new Error('MCP package.json must define a version.');
+    }
+    return version;
   }
 
   private async callTool(name: string, args: unknown) {

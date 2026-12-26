@@ -16,16 +16,16 @@ from your EU Invoice API account.
 
 ## Local setup
 
-Requires Node.js 22.18 or later. Once
+Requires Node.js 22.18 or later. A client that accepts `mcpServers` configuration can run
 [`@euinvoiceapi/mcp-server`](https://www.npmjs.com/package/@euinvoiceapi/mcp-server)
-is published, a client that accepts `mcpServers` configuration can run it via:
+via `npx`. Belgian Peppol tools require version `0.4.0` or later:
 
 ```json
 {
   "mcpServers": {
     "euinvoice": {
       "command": "npx",
-      "args": ["--yes", "@euinvoiceapi/mcp-server@0.1.0"],
+      "args": ["--yes", "@euinvoiceapi/mcp-server@0.4.0"],
       "env": {
         "EUINVOICE_API_KEY": "YOUR_API_KEY"
       }
@@ -34,7 +34,8 @@ is published, a client that accepts `mcpServers` configuration can run it via:
 }
 ```
 
-Pin the version you have reviewed. To run from a source checkout instead:
+Pin the version you have reviewed. See [GitHub Releases](https://github.com/euinvoiceapi/euinvoice-api-mcp/releases)
+for the changes in each version. To run from a source checkout instead:
 
 ```sh
 npm ci
@@ -214,11 +215,13 @@ for `euinvoiceapi/euinvoice-api-mcp` with workflow `publish.yml` and allow
 `npm publish`. No npm token is needed in GitHub Actions.
 
 1. Bump the version in the package manifest and lockfile together in a PR.
-   Run `npm test` and `npm run test:consumer`; wait for `Verify MCP package`.
+   Update the pinned version in the README setup example. Run `npm test` and
+   `npm run test:consumer`; wait for `Verify MCP package`.
 2. After merge, verify that the merge commit is on `origin/main`, its package
    version matches the intended tag, and that version is not yet on npm.
 3. Publish a stable GitHub Release with a matching tag (for example `v0.1.1`)
-   targeting that exact commit. Check the publish workflow and confirm the
+   targeting that exact commit. Include user-facing changes and a link to the
+   comparison with the previous tag. Check the publish workflow and confirm the
    version on npm. Merging changes alone does not publish to npm.
 
 The [MCP release skill](.github/skills/mcp-release/SKILL.md) mirrors this
