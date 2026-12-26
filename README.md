@@ -3,7 +3,8 @@
 [![M8ven Score](https://m8ven.ai/badge/mcp/euinvoiceapi-euinvoice-api-mcp-nupysj?v=55cd1bfe38eee97c45421cb503a4ee5e)](https://m8ven.ai/mcp/euinvoiceapi-euinvoice-api-mcp-nupysj?s=readme)
 
 A local MCP server for generating, validating, and parsing German XRechnung and
-ZUGFeRD and French Factur-X invoices through [EU Invoice API](https://euinvoiceapi.com/).
+ZUGFeRD, French Factur-X, and Belgian Peppol BIS Billing 3.0 invoices through
+[EU Invoice API](https://euinvoiceapi.com/).
 The server communicates over stdio; it does not host an HTTP endpoint.
 
 ## Get an API key and credits
@@ -15,16 +16,16 @@ from your EU Invoice API account.
 
 ## Local setup
 
-Requires Node.js 22.18 or later. Once
+Requires Node.js 22.18 or later. A client that accepts `mcpServers` configuration can run
 [`@euinvoiceapi/mcp-server`](https://www.npmjs.com/package/@euinvoiceapi/mcp-server)
-is published, a client that accepts `mcpServers` configuration can run it via:
+via `npx`. Belgian Peppol tools require version `0.4.0` or later:
 
 ```json
 {
   "mcpServers": {
     "euinvoice": {
       "command": "npx",
-      "args": ["--yes", "@euinvoiceapi/mcp-server@0.1.0"],
+      "args": ["--yes", "@euinvoiceapi/mcp-server@0.4.0"],
       "env": {
         "EUINVOICE_API_KEY": "YOUR_API_KEY"
       }
@@ -33,7 +34,8 @@ is published, a client that accepts `mcpServers` configuration can run it via:
 }
 ```
 
-Pin the version you have reviewed. To run from a source checkout instead:
+Pin the version you have reviewed. See [GitHub Releases](https://github.com/euinvoiceapi/euinvoice-api-mcp/releases)
+for the changes in each version. To run from a source checkout instead:
 
 ```sh
 npm ci
@@ -77,6 +79,9 @@ Tool arguments do not accept keys, arbitrary URLs or filesystem paths.
 | `generate_factur_x_pdf` | Generate Factur-X PDF/A-3 with `EN16931` CII embedded as `factur-x.xml` | 2 |
 | `validate_factur_x` | Validate Factur-X CII XML or hybrid PDF (`MINIMUM`, `BASIC` or `EN16931`) | 1 |
 | `parse_factur_x` | Read declared fields from Factur-X CII XML or hybrid PDF (`MINIMUM`, `BASIC` or `EN16931`) | 1 |
+| `generate_peppol_bis_xml` | Generate and validate UBL 2.1 Invoice (`380`) or CreditNote (`381`) XML | 1 |
+| `validate_peppol_bis` | Validate Belgian Peppol BIS Billing UBL XML | 1 |
+| `parse_peppol_bis` | Validate UBL XML and read structured invoice fields and declared totals | 1 |
 
 For a replacement correction, use `generate_zugferd_en16931` with
 `invoiceTypeCode: "384"` and the original invoice number in
@@ -100,13 +105,25 @@ For domestic B2C (`transactionCode: "B2C"`), set the buyer's
 `electronicAddressSchemeId` to `"EM"` and `electronicAddress` to the buyer's
 email address without a scheme prefix.
 
-Only Factur-X `EN16931` is checked against FNFE-MPE BR-FR-CTC 1.4.0.04
+Only Factur-X 1.0.09 `EN16931` is checked against FNFE-MPE BR-FR-CTC 1.4.0.04
 (XP Z12-012 1.4). `MINIMUM` and `BASIC` are not French B2B reform profiles.
 Document checks do not certify legal compliance or platform acceptance.
 
-Validation and parsing accept raw XML text (`application/xml`) or standard
-base64-encoded PDF bytes (`application/pdf`) in `data`. Generated PDFs are
-returned as base64 in `data`; generated XML is returned as text. JSON reports
+For Belgian Peppol BIS Billing profile `01`, set `seller.endpoint` and
+`buyer.endpoint` for the two UBL `EndpointID` values. Use `schemeId: "0208"`
+with the ten-digit KBO/BCE enterprise number, or `"9925"` with `BE` followed
+by ten digits for a Belgian VAT endpoint. For both, the last two digits are
+97 minus the remainder of the first eight digits divided by 97; keep leading
+zeros. Do not prefix `endpoint.id` with `0208:` or `9925:`. The party's `vatId`
+is a separate field. Validation uses UBL 2.1, EN 16931, OpenPeppol BIS Billing
+3.0 and Belgian identifier rules; see `rulesetVersion` in the report for
+the exact pinned versions. There is no Peppol Access Point, registration
+lookup, or network delivery.
+
+Validation and parsing accept raw XML text (`application/xml`) in `data`.
+Belgian tools also accept `text/xml` and do not support PDF. German and French
+document tools accept standard base64-encoded PDF bytes (`application/pdf`).
+Generated PDFs are returned as base64 in `data`; generated XML is returned as text. JSON reports
 and parsed data are returned as JSON in `data`. The server does not read or
 write document files; the MCP client must handle importing or saving them.
 Tool results also include the credit headers when supplied by the API.
@@ -115,9 +132,10 @@ German `validate_invoice` checks XML, including embedded XML, but does **not**
 check PDF/A conformance. For hybrid PDFs, `validate_factur_x` reports CII XML
 validation (`xmlValid`) and PDF/A-3 conformance (`pdfA3Conformant`) separately.
 Neither validator compares the visible PDF with the XML. A completed check can
-return `valid: false` without being an API error. Parsing is not validation;
-`parse_factur_x` reads declared amounts without recalculating them, and
-`MINIMUM` has no invoice lines.
+return `valid: false` without being an API error. German and French parsing
+does not replace validation; `parse_factur_x` reads declared amounts without
+recalculating them, and `MINIMUM` has no invoice lines. Belgian parsing validates
+first and returns a projection, not a lossless conversion of the UBL.
 Generation can fail with validation errors. The API returns error details in
 the MCP tool result. Failed or timed-out requests are not retried automatically:
 after a timeout, the outcome and credit charge can be uncertain, so check before
@@ -127,8 +145,19 @@ See the [API documentation](https://euinvoiceapi.com/docs) and
 [OpenAPI contract](https://euinvoiceapi.com/openapi.json) for input fields,
 supported profiles, restrictions, pricing and error behavior.
 
+### Example prompts
+
+- **DE:** „Erzeuge mit rein synthetischen Daten eine XRechnung als UBL-XML.“
+- **FR :** « Génère un PDF Factur-X EN16931 avec des données entièrement fictives. »
+- **BE:** “Generate a Belgian Peppol BIS Billing credit note (381) from
+  synthetic data with checksum-valid endpoints for both parties. Return the
+  UBL XML without sending it over Peppol.”
+
 ## Privacy and security
 
+Use only synthetic invoices with AI agents. Never paste production API keys
+or submit real customer data in agent prompts, attachments, or tool arguments.
+Supply the API key only via `EUINVOICE_API_KEY` in the local server environment.
 Invoice contents pass through the MCP client and may be sent to its AI model
 provider or stored in chat history, logs, or other client integrations. Their
 policies and retention settings are separate from EU Invoice API. Review them
@@ -186,11 +215,13 @@ for `euinvoiceapi/euinvoice-api-mcp` with workflow `publish.yml` and allow
 `npm publish`. No npm token is needed in GitHub Actions.
 
 1. Bump the version in the package manifest and lockfile together in a PR.
-   Run `npm test` and `npm run test:consumer`; wait for `Verify MCP package`.
+   Update the pinned version in the README setup example. Run `npm test` and
+   `npm run test:consumer`; wait for `Verify MCP package`.
 2. After merge, verify that the merge commit is on `origin/main`, its package
    version matches the intended tag, and that version is not yet on npm.
 3. Publish a stable GitHub Release with a matching tag (for example `v0.1.1`)
-   targeting that exact commit. Check the publish workflow and confirm the
+   targeting that exact commit. Include user-facing changes and a link to the
+   comparison with the previous tag. Check the publish workflow and confirm the
    version on npm. Merging changes alone does not publish to npm.
 
 The [MCP release skill](.github/skills/mcp-release/SKILL.md) mirrors this

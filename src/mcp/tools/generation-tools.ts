@@ -96,4 +96,12 @@ export const generationTools = [
       generationRequest('fr', '/generate/factur-x/pdf', args.invoice, 'pdf'),
     invoiceSchemas.FacturXInputDto,
   ),
+  new InvoiceTool(
+    'generate_peppol_bis_xml',
+    'Generate and validate Belgian Peppol BIS Billing 3.0 profile 01 UBL 2.1 XML: Invoice (380) or CreditNote (381). Set seller.endpoint and buyer.endpoint (UBL EndpointID) for both parties. For Belgian scheme 0208, use the ten-digit KBO/BCE number; for 9925, use uppercase BE followed by ten digits. The ten digits must pass modulo 97 (last two digits = 97 minus the remainder of the first eight divided by 97). Omit scheme prefixes from endpoint.id; vatId is separate. No Access Point or network delivery. Costs 1 credit.',
+    invoiceArgs,
+    (args) =>
+      generationRequest('be', '/generate/peppol-bis/xml', args.invoice, 'xml'),
+    invoiceSchemas.PeppolInputDto,
+  ),
 ];

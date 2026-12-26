@@ -17,6 +17,8 @@ export class ToolInputError extends Error {}
 export class InvoiceTool<
   Schema extends z.ZodObject,
 > implements InvoiceToolHandler {
+  private static readonly privacyWarning =
+    'Use synthetic invoice data only. Never send real customer data or production API keys in prompts or tool arguments. Configure EUINVOICE_API_KEY in the local server environment.';
   readonly definition: Tool;
   private readonly schema: Schema;
   private readonly mapRequest: (args: z.output<Schema>) => InvoiceRequest;
@@ -39,7 +41,7 @@ export class InvoiceTool<
     );
     this.definition = {
       name,
-      description,
+      description: `${description} ${InvoiceTool.privacyWarning}`,
       inputSchema: {
         ...inputSchema,
         type: 'object',

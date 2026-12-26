@@ -2291,5 +2291,354 @@ export const invoiceSchemas = {
       "buyer",
       "items"
     ]
+  },
+  "PeppolInputDto": {
+    "type": "object",
+    "properties": {
+      "invoiceNumber": {
+        "type": "string",
+        "description": "Invoice or credit note number.",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "invoiceTypeCode": {
+        "type": "string",
+        "description": "380 for an invoice; 381 for a credit note.",
+        "enum": [
+          "380",
+          "381"
+        ]
+      },
+      "issueDate": {
+        "type": "string",
+        "description": "Document issue date (YYYY-MM-DD).",
+        "minLength": 1,
+        "format": "date"
+      },
+      "dueDate": {
+        "type": "string",
+        "description": "Payment due date (YYYY-MM-DD), supported for invoices (380) only.",
+        "minLength": 1,
+        "format": "date"
+      },
+      "currency": {
+        "type": "string",
+        "description": "ISO 4217 currency code.",
+        "minLength": 1,
+        "pattern": "^[A-Z]{3}$"
+      },
+      "buyerReference": {
+        "type": "string",
+        "description": "Buyer reference. Provide this or a purchase order reference.",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "purchaseOrderReference": {
+        "type": "string",
+        "description": "Purchase order reference. Provide this or a buyer reference.",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "precedingInvoiceReference": {
+        "type": "string",
+        "description": "Number of the preceding invoice, if applicable.",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "seller": {
+        "description": "Seller party.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Registered party name.",
+                "minLength": 1,
+                "maxLength": 250
+              },
+              "endpoint": {
+                "description": "Electronic address of this party.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "schemeId": {
+                        "type": "string",
+                        "description": "Electronic Address Scheme, e.g. 0208 (KBO/BCE) or 9925 (Belgian VAT).",
+                        "minLength": 1,
+                        "pattern": "^[A-Z0-9]{2,4}$"
+                      },
+                      "id": {
+                        "type": "string",
+                        "description": "Electronic address without the scheme prefix: 10 digits for 0208 or BE plus 10 digits for 9925.",
+                        "minLength": 1,
+                        "maxLength": 250
+                      }
+                    },
+                    "required": [
+                      "schemeId",
+                      "id"
+                    ]
+                  }
+                ]
+              },
+              "address": {
+                "description": "Postal address.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "street": {
+                        "type": "string",
+                        "description": "Street address.",
+                        "minLength": 1,
+                        "maxLength": 250
+                      },
+                      "city": {
+                        "type": "string",
+                        "description": "City.",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "postalCode": {
+                        "type": "string",
+                        "description": "Postal code.",
+                        "minLength": 1,
+                        "maxLength": 30
+                      },
+                      "countryCode": {
+                        "type": "string",
+                        "description": "ISO 3166-1 alpha-2 country code.",
+                        "minLength": 1,
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    },
+                    "required": [
+                      "countryCode"
+                    ]
+                  }
+                ]
+              },
+              "enterpriseNumber": {
+                "type": "string",
+                "description": "Belgian KBO/BCE legal registration identifier (0208).",
+                "minLength": 1,
+                "pattern": "^[01][0-9]{9}$"
+              },
+              "vatId": {
+                "type": "string",
+                "description": "VAT identifier, including the country prefix. Independent of the electronic address.",
+                "minLength": 1,
+                "maxLength": 50,
+                "pattern": "^[A-Z]{2}[A-Z0-9]+$"
+              }
+            },
+            "required": [
+              "name",
+              "endpoint",
+              "address"
+            ]
+          }
+        ]
+      },
+      "buyer": {
+        "description": "Buyer party.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Registered party name.",
+                "minLength": 1,
+                "maxLength": 250
+              },
+              "endpoint": {
+                "description": "Electronic address of this party.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "schemeId": {
+                        "type": "string",
+                        "description": "Electronic Address Scheme, e.g. 0208 (KBO/BCE) or 9925 (Belgian VAT).",
+                        "minLength": 1,
+                        "pattern": "^[A-Z0-9]{2,4}$"
+                      },
+                      "id": {
+                        "type": "string",
+                        "description": "Electronic address without the scheme prefix: 10 digits for 0208 or BE plus 10 digits for 9925.",
+                        "minLength": 1,
+                        "maxLength": 250
+                      }
+                    },
+                    "required": [
+                      "schemeId",
+                      "id"
+                    ]
+                  }
+                ]
+              },
+              "address": {
+                "description": "Postal address.",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "street": {
+                        "type": "string",
+                        "description": "Street address.",
+                        "minLength": 1,
+                        "maxLength": 250
+                      },
+                      "city": {
+                        "type": "string",
+                        "description": "City.",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "postalCode": {
+                        "type": "string",
+                        "description": "Postal code.",
+                        "minLength": 1,
+                        "maxLength": 30
+                      },
+                      "countryCode": {
+                        "type": "string",
+                        "description": "ISO 3166-1 alpha-2 country code.",
+                        "minLength": 1,
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    },
+                    "required": [
+                      "countryCode"
+                    ]
+                  }
+                ]
+              },
+              "enterpriseNumber": {
+                "type": "string",
+                "description": "Belgian KBO/BCE legal registration identifier (0208).",
+                "minLength": 1,
+                "pattern": "^[01][0-9]{9}$"
+              },
+              "vatId": {
+                "type": "string",
+                "description": "VAT identifier, including the country prefix. Independent of the electronic address.",
+                "minLength": 1,
+                "maxLength": 50,
+                "pattern": "^[A-Z]{2}[A-Z0-9]+$"
+              }
+            },
+            "required": [
+              "name",
+              "endpoint",
+              "address"
+            ]
+          }
+        ]
+      },
+      "payment": {
+        "description": "Payment instructions, if applicable.",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "meansCode": {
+                "type": "string",
+                "description": "UNCL4461 payment means code.",
+                "minLength": 1,
+                "pattern": "^[0-9A-Z]{1,3}$"
+              },
+              "accountId": {
+                "type": "string",
+                "description": "Payee financial account identifier for payment by transfer.",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "reference": {
+                "type": "string",
+                "description": "Payment remittance reference.",
+                "minLength": 1,
+                "maxLength": 140
+              }
+            },
+            "required": [
+              "meansCode"
+            ]
+          }
+        ]
+      },
+      "items": {
+        "description": "Invoiced or credited items.",
+        "minItems": 1,
+        "maxItems": 200,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Item name.",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "quantity": {
+              "type": "string",
+              "description": "Positive invoiced or credited quantity, with up to six decimal places.",
+              "minLength": 1,
+              "pattern": "^(?!0+(?:\\.0+)?$)[0-9]{1,9}(?:\\.[0-9]{1,6})?$"
+            },
+            "unitCode": {
+              "type": "string",
+              "description": "UNECE unit code, e.g. C62 for one unit.",
+              "minLength": 1,
+              "pattern": "^[A-Z0-9]{2,3}$"
+            },
+            "unitPrice": {
+              "type": "string",
+              "description": "Net unit price as a decimal string, with up to six decimal places.",
+              "minLength": 1,
+              "pattern": "^[0-9]{1,9}(?:\\.[0-9]{1,6})?$"
+            },
+            "vatCategory": {
+              "type": "string",
+              "description": "EN 16931 VAT category code.",
+              "minLength": 1,
+              "pattern": "^[A-Z]{1,2}$"
+            },
+            "vatRate": {
+              "type": "string",
+              "description": "VAT percentage as a decimal string. Omit when no VAT rate applies.",
+              "minLength": 1,
+              "pattern": "^[0-9]{1,3}(?:\\.[0-9]{1,2})?$"
+            },
+            "vatExemptionReason": {
+              "type": "string",
+              "description": "VAT exemption reason text, where applicable.",
+              "minLength": 1,
+              "maxLength": 250
+            }
+          },
+          "required": [
+            "name",
+            "quantity",
+            "unitCode",
+            "unitPrice",
+            "vatCategory"
+          ]
+        }
+      }
+    },
+    "required": [
+      "invoiceNumber",
+      "invoiceTypeCode",
+      "issueDate",
+      "currency",
+      "seller",
+      "buyer",
+      "items"
+    ]
   }
 } as const;

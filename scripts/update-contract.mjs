@@ -22,7 +22,7 @@ function resolve(value, stack = []) {
 }
 
 const result = Object.fromEntries(
-  ['InputInvoiceDto', 'InputZugferdInvoiceDto', 'InputZugferdAdvanceInvoiceDto', 'FacturXInputDto'].map((name) => {
+  ['InputInvoiceDto', 'InputZugferdInvoiceDto', 'InputZugferdAdvanceInvoiceDto', 'FacturXInputDto', 'PeppolInputDto'].map((name) => {
     if (!schemas[name]) throw new Error(`Missing schema: ${name}`);
     return [name, resolve(schemas[name], [name])];
   }),
