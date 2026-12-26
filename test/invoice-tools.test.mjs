@@ -27,7 +27,7 @@ test('advertises all invoice tools with complete generation schemas', async (t) 
     throw new Error('unexpected request');
   });
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 11);
+  assert.equal(tools.length, 14);
   const generate = tools.find((tool) => tool.name === 'generate_xrechnung');
   assert.ok(generate.inputSchema.properties.invoice.properties.seller);
   assert.ok(
@@ -67,6 +67,36 @@ test('advertises the French invoice schema and reserves profile selection for XM
   assert.match('EM', scheme);
   assert.match('0225', scheme);
   assert.doesNotMatch('EMAIL', scheme);
+  const validate = tools.find(({ name }) => name === 'validate_factur_x');
+  assert.match(validate.description, /Factur-X 1\.0\.09.*FNFE-MPE BR-FR-CTC 1\.4\.0\.04 \(XP Z12-012 1\.4\)/);
+});
+
+test('advertises the Belgian XML contract and keeps credentials out of tool arguments', async (t) => {
+  const client = await connectClient(t, () => {
+    throw new Error('unexpected request');
+  });
+  const { tools } = await client.listTools();
+  const generate = tools.find(({ name }) => name === 'generate_peppol_bis_xml');
+  const invoice = generate.inputSchema.properties.invoice;
+  assert.ok(invoice.required.includes('invoiceTypeCode'));
+  assert.deepEqual(invoice.properties.invoiceTypeCode.enum, ['380', '381']);
+  for (const party of ['seller', 'buyer']) {
+    assert.ok(invoice.required.includes(party));
+    const schema = invoice.properties[party].allOf[0];
+    assert.ok(schema.required.includes('endpoint'));
+    const endpoint = schema.properties.endpoint.allOf[0];
+    assert.deepEqual(endpoint.required, ['schemeId', 'id']);
+    assert.match(endpoint.properties.id.description, /10 digits for 0208 or BE plus 10 digits for 9925/);
+  }
+  assert.match(generate.description, /EndpointID.*modulo 97.*No Access Point/);
+  for (const name of ['validate_peppol_bis', 'parse_peppol_bis']) {
+    const tool = tools.find((tool) => tool.name === name);
+    assert.deepEqual(tool.inputSchema.properties.contentType.enum, ['application/xml', 'text/xml']);
+  }
+  for (const tool of tools) {
+    assert.match(tool.description, /real customer data or production API keys.*EUINVOICE_API_KEY/);
+    assert.equal(tool.inputSchema.additionalProperties, false);
+  }
 });
 
 test('advertises replacement corrections only for ZUGFeRD EN 16931', async (t) => {
@@ -279,6 +309,57 @@ test('routes French document tools and preserves separate CII and PDF/A-3 result
   assert.equal(calls[1].url, 'https://euinvoiceapi.com/v1/markets/fr/invoices/parse');
   assert.equal(calls[1].init.headers['Content-Type'], 'application/xml');
   assert.equal(calls[1].init.body, '<invoice/>');
+});
+
+test('generates either Belgian document type and validates or parses raw XML without accepting PDFs', async (t) => {
+  const calls = [];
+  const base = 'https://euinvoiceapi.com/v1/markets/be/invoices';
+  const xml = '<CreditNote/>';
+  const report = { valid: false, rulesetVersion: 'mock ruleset', issues: [] };
+  const parsed = { invoiceTypeCode: '381', grandTotalAmount: 100 };
+  const creditHeaders = { 'X-Credits-Cost': '1', 'X-Credits-Remaining': '99' };
+  const client = await connectClient(t, async (url, init) => {
+    calls.push({ url, init });
+    if (url.endsWith('/generate/peppol-bis/xml')) {
+      return new Response(xml, { headers: { ...creditHeaders, 'Content-Type': 'application/xml' } });
+    }
+    return Response.json(url.endsWith('/validate') ? report : parsed, { headers: creditHeaders });
+  });
+  for (const invoiceTypeCode of ['380', '381']) {
+    const invoice = {
+      invoiceTypeCode,
+      seller: { endpoint: { schemeId: '0208', id: '0123456749' } },
+      buyer: { endpoint: { schemeId: '9925', id: 'BE0123456848' } },
+    };
+    const generated = await client.callTool({ name: 'generate_peppol_bis_xml', arguments: { invoice } });
+    assert.equal(generated.isError, false);
+    const { url, init } = calls.at(-1);
+    assert.equal(url, `${base}/generate/peppol-bis/xml`);
+    assert.equal(init.headers['Content-Type'], 'application/json');
+    assert.equal(init.headers['X-API-Key'], 'test-key');
+    assert.deepEqual(JSON.parse(init.body), invoice);
+    assert.deepEqual(data(generated), { data: xml, contentType: 'application/xml', creditsCost: '1', creditsRemaining: '99' });
+  }
+  for (const [action, contentType, expected] of [
+    ['validate', 'application/xml', report],
+    ['parse', 'text/xml', parsed],
+  ]) {
+    const name = `${action}_peppol_bis`;
+    const response = await client.callTool({ name, arguments: { data: xml, contentType } });
+    assert.equal(response.isError, false);
+    assert.deepEqual(data(response).data, expected);
+    assert.equal(data(response).creditsCost, '1');
+    const { url, init } = calls.at(-1);
+    assert.equal(url, `${base}/${action}`);
+    assert.equal(init.headers['Content-Type'], contentType);
+    assert.equal(init.body, xml);
+    const rejected = await client.callTool({
+      name,
+      arguments: { contentType: 'application/pdf', data: 'JVBERg==' },
+    });
+    assert.equal(rejected.isError, true);
+  }
+  assert.equal(calls.length, 4);
 });
 
 test('invalid input and API failures are explicit and never automatically retried', async (t) => {

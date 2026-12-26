@@ -6,9 +6,9 @@ const mediaTypes = {
 } as const;
 
 export interface InvoiceRequest {
-  market: 'de' | 'fr';
+  market: 'de' | 'fr' | 'be';
   path: string;
-  contentType: (typeof mediaTypes)[keyof typeof mediaTypes];
+  contentType: (typeof mediaTypes)[keyof typeof mediaTypes] | 'text/xml';
   body: string | Uint8Array<ArrayBuffer>;
   output: keyof typeof mediaTypes;
 }

@@ -40,10 +40,11 @@ try {
       stderr: 'inherit',
     }));
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 11);
+    assert.equal(tools.length, 14);
     assert.ok(tools.some(({ name }) => name === 'validate_invoice'));
     assert.ok(tools.some(({ name }) => name === 'validate_factur_x'));
-    console.log('Installed npm tarball and listed all 11 MCP tools over stdio.');
+    assert.ok(tools.some(({ name }) => name === 'validate_peppol_bis'));
+    console.log('Installed npm tarball and listed all 14 MCP tools over stdio.');
   } finally {
     await client.close();
   }
