@@ -235,8 +235,10 @@ Install the official `mcp-publisher` binary as described in the registry
 quickstart, then authenticate for the `io.github.euinvoiceapi` organization
 namespace and run `mcp-publisher publish`. The interactive GitHub device flow
 does not currently grant organization namespaces; use GitHub Actions OIDC or a
-personal access token with organization membership read access, as described in
-the [authentication guide](https://modelcontextprotocol.io/registry/authentication).
+personal access token (PAT). For PAT authentication, the user must be an
+organization **Owner**. A classic PAT needs `read:org`; a fine-grained PAT needs
+Organization permissions → Members → Read-only. See the
+[authentication guide](https://modelcontextprotocol.io/registry/authentication).
 Never put tokens in repository files or share them in chat.
 
 The [MCP release skill](.github/skills/mcp-release/SKILL.md) mirrors this
