@@ -30,6 +30,17 @@ try {
   await writeFile(join(consumer, 'package.json'), '{"private":true}\n');
   npm(['install', '--ignore-scripts', '--no-audit', join(consumer, pack.filename)], consumer);
   const installed = join(consumer, 'node_modules', '@euinvoiceapi', 'mcp-server');
+  const manifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
+  const registry = JSON.parse(await readFile(join(root, 'server.json'), 'utf8'));
+  assert.equal(manifest.mcpName, registry.name, 'Registry name must match the published package');
+  assert.equal(registry.version, pack.version, 'Registry server version must match the package');
+  assert.equal(registry.packages.length, 1, 'Registry must describe the npm package');
+  assert.equal(registry.packages[0].identifier, pack.name);
+  assert.equal(registry.packages[0].version, pack.version);
+  assert.equal(registry.packages[0].registryType, 'npm');
+  assert.equal(registry.packages[0].transport.type, 'stdio');
+  assert.ok(registry.packages[0].environmentVariables.some(({ name, isRequired, isSecret }) =>
+    name === 'EUINVOICE_API_KEY' && isRequired === true && isSecret === true));
   const readme = await readFile(join(installed, 'README.md'), 'utf8');
   const setupExample = readme.match(/```json\n([\s\S]*?)\n```/)?.[1];
   assert.ok(setupExample, 'Missing MCP setup example in packed README');
