@@ -25,7 +25,7 @@ via `npx`. Belgian Peppol tools require version `0.4.0` or later:
   "mcpServers": {
     "euinvoice": {
       "command": "npx",
-      "args": ["--yes", "@euinvoiceapi/mcp-server@0.4.0"],
+      "args": ["--yes", "@euinvoiceapi/mcp-server@0.4.1"],
       "env": {
         "EUINVOICE_API_KEY": "YOUR_API_KEY"
       }
@@ -223,6 +223,23 @@ for `euinvoiceapi/euinvoice-api-mcp` with workflow `publish.yml` and allow
    targeting that exact commit. Include user-facing changes and a link to the
    comparison with the previous tag. Check the publish workflow and confirm the
    version on npm. Merging changes alone does not publish to npm.
+
+### Publish to the MCP Registry
+
+After the matching npm version is published, publish `server.json` to the
+[official MCP Registry](https://modelcontextprotocol.io/registry/quickstart).
+Keep its server name and package version in sync with `mcpName` and `version`
+in `package.json`.
+
+Install the official `mcp-publisher` binary as described in the registry
+quickstart, then authenticate for the `io.github.euinvoiceapi` organization
+namespace and run `mcp-publisher publish`. The interactive GitHub device flow
+does not currently grant organization namespaces; use GitHub Actions OIDC or a
+personal access token (PAT). For PAT authentication, the user must be an
+organization **Owner**. A classic PAT needs `read:org`; a fine-grained PAT needs
+Organization permissions → Members → Read-only. See the
+[authentication guide](https://modelcontextprotocol.io/registry/authentication).
+Never put tokens in repository files or share them in chat.
 
 The [MCP release skill](.github/skills/mcp-release/SKILL.md) mirrors this
 checklist for Copilot when working in this repository.
