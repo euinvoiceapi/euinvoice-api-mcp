@@ -1,6 +1,7 @@
 # EU Invoice API MCP server
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/euinvoiceapi-euinvoice-api-mcp-nupysj?v=55cd1bfe38eee97c45421cb503a4ee5e)](https://m8ven.ai/mcp/euinvoiceapi-euinvoice-api-mcp-nupysj?s=readme)
+[![Glama MCP server](https://glama.ai/mcp/servers/euinvoiceapi/euinvoice-api-mcp/badges/score.svg)](https://glama.ai/mcp/servers/euinvoiceapi/euinvoice-api-mcp)
 
 A local MCP server for generating, validating, and parsing German XRechnung and
 ZUGFeRD, French Factur-X, and Belgian Peppol BIS Billing 3.0 invoices through
@@ -215,14 +216,18 @@ for `euinvoiceapi/euinvoice-api-mcp` with workflow `publish.yml` and allow
 `npm publish`. No npm token is needed in GitHub Actions.
 
 1. Bump the version in the package manifest and lockfile together in a PR.
-   Update the pinned version in the README setup example. Run `npm test` and
-   `npm run test:consumer`; wait for `Verify MCP package`.
+   Update both version fields in `server.json` and the pinned version in the
+   README setup example. Run `npm test` and `npm run test:consumer`; wait for
+   `Verify MCP package`.
 2. After merge, verify that the merge commit is on `origin/main`, its package
    version matches the intended tag, and that version is not yet on npm.
 3. Publish a stable GitHub Release with a matching tag (for example `v0.1.1`)
    targeting that exact commit. Include user-facing changes and a link to the
    comparison with the previous tag. Check the publish workflow and confirm the
    version on npm. Merging changes alone does not publish to npm.
+4. Publish the matching version to the MCP Registry using the steps below, then
+   verify that the new version is active in the Registry API. Publishing to npm
+   alone does not update the MCP Registry.
 
 ### Publish to the MCP Registry
 
@@ -240,6 +245,16 @@ organization **Owner**. A classic PAT needs `read:org`; a fine-grained PAT needs
 Organization permissions → Members → Read-only. See the
 [authentication guide](https://modelcontextprotocol.io/registry/authentication).
 Never put tokens in repository files or share them in chat.
+
+After publishing, check the Registry API, replacing `0.4.1` with the released
+version:
+
+```sh
+curl -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.euinvoiceapi%2Feuinvoice-api-mcp/versions/0.4.1'
+```
+
+Confirm `server.version` matches the release and
+`_meta["io.modelcontextprotocol.registry/official"].status` is `active`.
 
 The [MCP release skill](.github/skills/mcp-release/SKILL.md) mirrors this
 checklist for Copilot when working in this repository.
