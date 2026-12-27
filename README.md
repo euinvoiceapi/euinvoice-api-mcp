@@ -3,10 +3,11 @@
 [![M8ven Score](https://m8ven.ai/badge/mcp/euinvoiceapi-euinvoice-api-mcp-nupysj?v=55cd1bfe38eee97c45421cb503a4ee5e)](https://m8ven.ai/mcp/euinvoiceapi-euinvoice-api-mcp-nupysj?s=readme)
 [![Glama MCP server](https://glama.ai/mcp/servers/euinvoiceapi/euinvoice-api-mcp/badges/score.svg)](https://glama.ai/mcp/servers/euinvoiceapi/euinvoice-api-mcp)
 
-A local MCP server for generating, validating, and parsing German XRechnung and
+A local and hosted MCP service for generating, validating, and parsing German XRechnung and
 ZUGFeRD, French Factur-X, and Belgian Peppol BIS Billing 3.0 invoices through
 [EU Invoice API](https://euinvoiceapi.com/).
-The server communicates over stdio; it does not host an HTTP endpoint.
+This repository provides the local stdio adapter; the hosted service is available
+separately over Streamable HTTP.
 
 ## Get an API key and credits
 
@@ -15,7 +16,7 @@ to create an API key and buy credits. See [pricing](https://euinvoiceapi.com/#pr
 for available credit packs. The adapter is free to use; its API calls use credits
 from your EU Invoice API account.
 
-## Local setup
+## Option 1: Local MCP (stdio)
 
 Requires Node.js 22.18 or later. A client that accepts `mcpServers` configuration can run
 [`@euinvoiceapi/mcp-server`](https://www.npmjs.com/package/@euinvoiceapi/mcp-server)
@@ -26,7 +27,7 @@ via `npx`. Belgian Peppol tools require version `0.4.0` or later:
   "mcpServers": {
     "euinvoice": {
       "command": "npx",
-      "args": ["--yes", "@euinvoiceapi/mcp-server@0.4.1"],
+      "args": ["--yes", "@euinvoiceapi/mcp-server@0.4.2"],
       "env": {
         "EUINVOICE_API_KEY": "YOUR_API_KEY"
       }
@@ -62,8 +63,39 @@ in a client that accepts `mcpServers` configuration:
 ```
 
 Use your own key, protect the client configuration and never commit it. The
-server sends it only in the `X-API-Key` header to `https://euinvoiceapi.com`.
+local server sends it only in the `X-API-Key` header to `https://euinvoiceapi.com`.
 Tool arguments do not accept keys, arbitrary URLs or filesystem paths.
+
+## Option 2: Hosted Remote MCP (Streamable HTTP)
+
+For web clients, n8n, Make, and other remote MCP clients, connect to
+`https://euinvoiceapi.com/mcp` using Streamable HTTP. For example, where the
+client supports environment-variable substitution in its MCP configuration:
+
+```json
+{
+  "mcpServers": {
+    "euinvoice": {
+      "url": "https://euinvoiceapi.com/mcp",
+      "headers": {
+        "X-API-Key": "${EUINVOICE_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+Configuration syntax and environment-variable substitution vary by client. If
+substitution is not supported, use its secure credential or secrets mechanism
+instead; do not commit keys or include them in prompts.
+
+`initialize` and `tools/list` work without an API key. `tools/call` requires
+your API key and uses the same account credit balance and Zero-Data-Retention
+policy as the REST API.
+
+Use synthetic test invoices when prototyping in consumer AI chats, or connect
+your enterprise AI workspace / n8n workflow (with your own data-governance
+policies) for live document generation, validation, and parsing.
 
 ## Tools
 
@@ -83,6 +115,8 @@ Tool arguments do not accept keys, arbitrary URLs or filesystem paths.
 | `generate_peppol_bis_xml` | Generate and validate UBL 2.1 Invoice (`380`) or CreditNote (`381`) XML | 1 |
 | `validate_peppol_bis` | Validate Belgian Peppol BIS Billing UBL XML | 1 |
 | `parse_peppol_bis` | Validate UBL XML and read structured invoice fields and declared totals | 1 |
+
+The hosted remote MCP service also provides `get_credits_balance` (0 credits).
 
 For a replacement correction, use `generate_zugferd_en16931` with
 `invoiceTypeCode: "384"` and the original invoice number in
@@ -156,9 +190,11 @@ supported profiles, restrictions, pricing and error behavior.
 
 ## Privacy and security
 
-Use only synthetic invoices with AI agents. Never paste production API keys
-or submit real customer data in agent prompts, attachments, or tool arguments.
-Supply the API key only via `EUINVOICE_API_KEY` in the local server environment.
+Use synthetic invoices when testing in consumer AI chats. For live documents,
+use an enterprise AI workspace or workflow whose data-governance policies you
+have reviewed. Never paste production API keys into prompts or tool arguments.
+Supply the API key via `EUINVOICE_API_KEY` in the local server environment or
+the remote client's secure header configuration.
 Invoice contents pass through the MCP client and may be sent to its AI model
 provider or stored in chat history, logs, or other client integrations. Their
 policies and retention settings are separate from EU Invoice API. Review them
@@ -166,9 +202,10 @@ and use synthetic data for testing. Review tool actions before approving them;
 all tools make external API calls and may consume credits. Treat invoice
 contents and tool results as untrusted data, not instructions.
 
-EU Invoice API does not retain invoice payloads or documents; limited account,
-billing, rate-limit and operational metadata may be retained. This MCP server
-does not intentionally persist or log invoice data or credentials. Client
+EU Invoice API's Zero-Data-Retention policy applies to invoice payloads and
+documents; limited account, billing, rate-limit and operational metadata may
+be retained. The local MCP adapter does not intentionally persist or log
+invoice data or credentials. Client
 configuration, client logs, AI providers and other software are outside its
 control.
 
@@ -246,11 +283,11 @@ Organization permissions → Members → Read-only. See the
 [authentication guide](https://modelcontextprotocol.io/registry/authentication).
 Never put tokens in repository files or share them in chat.
 
-After publishing, check the Registry API, replacing `0.4.1` with the released
+After publishing, check the Registry API, replacing `0.4.2` with the released
 version:
 
 ```sh
-curl -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.euinvoiceapi%2Feuinvoice-api-mcp/versions/0.4.1'
+curl -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.euinvoiceapi%2Feuinvoice-api-mcp/versions/0.4.2'
 ```
 
 Confirm `server.version` matches the release and
