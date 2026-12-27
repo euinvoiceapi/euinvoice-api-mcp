@@ -41,6 +41,12 @@ try {
   assert.equal(registry.packages[0].transport.type, 'stdio');
   assert.ok(registry.packages[0].environmentVariables.some(({ name, isRequired, isSecret }) =>
     name === 'EUINVOICE_API_KEY' && isRequired === true && isSecret === true));
+  assert.ok(registry.remotes?.some(({ type, url, headers }) =>
+    type === 'streamable-http' &&
+    url === 'https://euinvoiceapi.com/mcp' &&
+    headers?.some(({ name, isRequired, isSecret }) =>
+      name === 'X-API-Key' && isRequired === true && isSecret === true)),
+  'Registry must describe the hosted MCP endpoint and its secret API key header');
   const readme = await readFile(join(installed, 'README.md'), 'utf8');
   const setupExample = readme.match(/```json\n([\s\S]*?)\n```/)?.[1];
   assert.ok(setupExample, 'Missing MCP setup example in packed README');

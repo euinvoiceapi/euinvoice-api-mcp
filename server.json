@@ -7,12 +7,12 @@
     "url": "https://github.com/euinvoiceapi/euinvoice-api-mcp",
     "source": "github"
   },
-  "version": "0.4.1",
+  "version": "0.4.2",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@euinvoiceapi/mcp-server",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "transport": {
         "type": "stdio"
       },
@@ -20,6 +20,21 @@
         {
           "name": "EUINVOICE_API_KEY",
           "description": "EU Invoice API key",
+          "format": "string",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://euinvoiceapi.com/mcp",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "description": "EU Invoice API key, required for tool calls",
           "format": "string",
           "isRequired": true,
           "isSecret": true
