@@ -3,6 +3,7 @@
 [![M8ven Score](https://m8ven.ai/badge/mcp/euinvoiceapi-euinvoice-api-mcp-nupysj?v=55cd1bfe38eee97c45421cb503a4ee5e)](https://m8ven.ai/mcp/euinvoiceapi-euinvoice-api-mcp-nupysj?s=readme)
 [![Glama MCP server](https://glama.ai/mcp/servers/euinvoiceapi/euinvoice-api-mcp/badges/score.svg)](https://glama.ai/mcp/servers/euinvoiceapi/euinvoice-api-mcp)
 [![EU Invoice API — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-github-euinvoiceapi-euinvoice-api-mcp?utm_source=badge)
+[![EU Invoice API MCP server](https://mcprush.com/badge/eu-invoice-api-mcp/card.svg)](https://mcprush.com/to/eu-invoice-api-mcp?ref=badge)
 
 A local and hosted MCP service for generating, validating, and parsing German XRechnung and
 ZUGFeRD, French Factur-X, and Belgian Peppol BIS Billing 3.0 invoices through
